@@ -741,8 +741,34 @@ export const TShirtDesigner: React.FC = () => {
               selectedElementId={selectedElementId}
               onSelectElement={setSelectedElementId}
               onUpdateElement={updateElement}
+              onDeleteElement={deleteElement}
               styleName={style}
             />
+
+            {/* Selected Element Quick Action Toolbar */}
+            {selectedElement && (
+              <div className="bg-zinc-950 border border-yellow-400/40 p-2.5 rounded-2xl flex items-center justify-between text-xs animate-in fade-in">
+                <span className="font-bold text-yellow-400 truncate max-w-[150px]">
+                  Selected: {selectedElement.layerName}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => duplicateElement(selectedElement.id)}
+                    className="bg-zinc-900 hover:bg-zinc-800 text-white font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 border border-zinc-800 transition-all text-[11px]"
+                  >
+                    <Copy className="w-3 h-3 text-yellow-400" />
+                    <span>Duplicate</span>
+                  </button>
+                  <button
+                    onClick={() => deleteElement(selectedElement.id)}
+                    className="bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 border border-red-500/30 transition-all text-[11px]"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>Delete</span>
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Position Presets Bar */}
             <div className="space-y-2">
