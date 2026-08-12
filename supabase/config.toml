@@ -1,0 +1,6 @@
+[functions.initialize-paystack]
+verify_jwt = false
+
+[functions.paystack-webhook]
+verify_jwt = false
+

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="T-Shirt Factory logo">
+  <rect width="64" height="64" rx="12" fill="#09090b"/>
+  <path d="M11 9h42v11H37v27H27V20H11z" fill="#facc15"/>
+  <rect x="7" y="45" width="50" height="12" rx="2" fill="#facc15"/>
+  <text x="32" y="54" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="900" fill="#09090b">FACTORY</text>
+</svg>
