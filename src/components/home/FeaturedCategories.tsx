@@ -6,9 +6,9 @@ import { ArrowRight } from 'lucide-react';
 const CATEGORY_PICKS: { id: string; name: string; description: string; cta: string }[] = [
   { id: 'adult-plain', name: 'Plain T-Shirts', description: 'High quality plain T-shirts in all colors', cta: 'Shop Now' },
   { id: 'adult-branded', name: 'Branded T-Shirts', description: 'Top brands, top quality guaranteed', cta: 'Shop Now' },
-  { id: 'custom-printing', name: 'Custom Print', description: 'Bring your ideas to life', cta: 'Customize' },
-  { id: 'plain-caps', name: 'Plain Caps', description: 'Premium caps for every style', cta: 'Shop Now' },
   { id: 'children-branded', name: 'Kids Collection', description: 'Comfortable & stylish for little ones', cta: 'Shop Now' },
+  { id: 'school-uniforms', name: 'Branded Uniforms', description: 'Bulk-ready uniforms for schools & organisations', cta: 'Shop Now' },
+  { id: 'plain-caps', name: 'Plain Caps', description: 'Premium caps for every style', cta: 'Shop Now' },
 ];
 
 export const FeaturedCategories: React.FC = () => {
@@ -16,7 +16,7 @@ export const FeaturedCategories: React.FC = () => {
 
   const handleCategorySelect = (id: string) => {
     setSelectedCategory(id);
-    setCurrentPage(id === 'custom-printing' ? 'designer' : 'shop');
+    setCurrentPage('shop');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
