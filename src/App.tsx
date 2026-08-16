@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Header } from './components/layout/Header';
+import { PromoBar } from './components/layout/PromoBar';
 import { Footer } from './components/layout/Footer';
 import { Hero } from './components/home/Hero';
 import { FeaturedCategories } from './components/home/FeaturedCategories';
@@ -20,10 +21,14 @@ import { AdminDashboard } from './components/admin/AdminDashboard';
 import { QuickViewModal } from './components/common/QuickViewModal';
 import { CartDrawer } from './components/cart/CartDrawer';
 import { Toast } from './components/common/Toast';
+import { AboutPage } from './components/info/AboutPage';
+import { ContactPage } from './components/info/ContactPage';
+import { Product } from './types';
 
 const MainContent: React.FC = () => {
   const { currentPage, toastMessage, toastType, hideToast } = useApp();
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const isPaymentReturn = new URLSearchParams(window.location.search).get('payment') === 'complete';
 
   return (
@@ -31,14 +36,17 @@ const MainContent: React.FC = () => {
       {/* Toast Notification */}
       <Toast message={toastMessage} type={toastType} onClose={hideToast} />
 
+      {/* Top Promo Bar */}
+      <PromoBar />
+
       {/* Global Header */}
-      <Header onOpenCartDrawer={() => setCartDrawerOpen(true)} />
+      <Header onOpenCart={() => setCartDrawerOpen(true)} />
 
       {/* Cart Drawer */}
       <CartDrawer isOpen={cartDrawerOpen} onClose={() => setCartDrawerOpen(false)} />
 
       {/* Quick View Modal */}
-      <QuickViewModal />
+      <QuickViewModal product={quickViewProduct} onClose={() => setQuickViewProduct(null)} />
 
       {/* Page Routing */}
       <main className="flex-1">
@@ -46,15 +54,15 @@ const MainContent: React.FC = () => {
           <div>
             <Hero />
             <FeaturedCategories />
-            <FeaturedProducts />
             <CustomizerTeaser />
             <WhyChooseUs />
+            <FeaturedProducts onQuickView={setQuickViewProduct} />
             <Testimonials />
             <Newsletter />
           </div>
         )}
 
-        {!isPaymentReturn && currentPage === 'shop' && <ShopPage />}
+        {!isPaymentReturn && currentPage === 'shop' && <ShopPage onQuickView={setQuickViewProduct} />}
         {!isPaymentReturn && currentPage === 'product-detail' && <ProductDetailPage />}
         {!isPaymentReturn && currentPage === 'designer' && <TShirtDesigner />}
         {!isPaymentReturn && currentPage === 'cart' && <CartPage />}
@@ -62,6 +70,8 @@ const MainContent: React.FC = () => {
         {(currentPage === 'order-confirmation' || isPaymentReturn) && <OrderConfirmationPage />}
         {!isPaymentReturn && currentPage === 'account' && <CustomerDashboard />}
         {!isPaymentReturn && currentPage === 'admin' && <AdminDashboard />}
+        {!isPaymentReturn && currentPage === 'about' && <AboutPage />}
+        {!isPaymentReturn && currentPage === 'contact' && <ContactPage />}
       </main>
 
       {/* Global Footer */}

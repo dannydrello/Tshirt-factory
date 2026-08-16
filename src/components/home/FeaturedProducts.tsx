@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Product } from '../../types';
 import { useApp } from '../../context/AppContext';
 import { formatNaira } from '../../lib/utils';
-import { ShoppingBag, Eye, Heart, Palette, Star, Check } from 'lucide-react';
+import { ShoppingBag, Eye, Heart, Palette, Star, Check, ArrowRight } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
@@ -179,10 +179,10 @@ export const FeaturedProducts: React.FC<{ onQuickView: (product: Product) => voi
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-yellow-400">
-              Popular Blanks & Graphics
+              Best Sellers
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-1">
-              Featured Products
+              Top Picks For You
             </h2>
           </div>
 
@@ -191,9 +191,10 @@ export const FeaturedProducts: React.FC<{ onQuickView: (product: Product) => voi
               setSelectedCategory('all');
               setCurrentPage('shop');
             }}
-            className="text-xs font-bold text-yellow-400 hover:text-yellow-300 uppercase tracking-wider"
+            className="border border-zinc-700 hover:border-yellow-400 text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 self-start sm:self-auto transition-colors"
           >
-            Explore Full Shop Catalog →
+            <span>VIEW ALL PRODUCTS</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 

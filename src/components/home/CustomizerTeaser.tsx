@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { Palette, Sparkles, Layers, Image, Type, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Palette, ArrowRight } from 'lucide-react';
 import { COLORS } from '../../data/mockData';
 
 export const CustomizerTeaser: React.FC = () => {
@@ -10,39 +10,19 @@ export const CustomizerTeaser: React.FC = () => {
   return (
     <section className="py-20 bg-zinc-900 border-b border-zinc-800 text-white relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        {/* Left Column Description */}
-        <div className="lg:col-span-6 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 text-xs font-extrabold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Interactive Online Studio</span>
-          </div>
-
-          <h2 className="text-3xl sm:text-5xl font-black text-white leading-tight">
-            Design Your Own <span className="text-yellow-400">Custom T-Shirt</span> Live.
+        {/* Right Column Description (visually first on mobile via order) */}
+        <div className="lg:col-span-6 lg:order-2 space-y-6">
+          <h2 className="text-3xl sm:text-5xl font-black text-white leading-[1.05]">
+            <span className="block">DESIGN IT.</span>
+            <span className="block">WE PRINT IT.</span>
+            <span className="block">
+              YOU <span className="text-yellow-400">WEAR IT.</span>
+            </span>
           </h2>
 
-          <p className="text-zinc-300 text-sm sm:text-base leading-relaxed">
-            Our Studio behaves like a simplified Canva engineered for apparel printing. Upload high-res artwork, add custom typography with curved text, arrange layer order, select print positions, and get instant live wholesale pricing.
+          <p className="text-zinc-300 text-sm sm:text-base leading-relaxed max-w-md">
+            Upload your design, choose your preferred T-shirt, we&apos;ll handle the rest with perfect quality.
           </p>
-
-          <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-zinc-300">
-            <div className="flex items-center gap-2 bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-              <Type className="w-4 h-4 text-yellow-400 shrink-0" />
-              <span>Unlimited Custom Text & Fonts</span>
-            </div>
-            <div className="flex items-center gap-2 bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-              <Image className="w-4 h-4 text-yellow-400 shrink-0" />
-              <span>PNG / JPG / PDF Logo Upload</span>
-            </div>
-            <div className="flex items-center gap-2 bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-              <Layers className="w-4 h-4 text-yellow-400 shrink-0" />
-              <span>4 View Side Customization</span>
-            </div>
-            <div className="flex items-center gap-2 bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-              <ShieldCheck className="w-4 h-4 text-yellow-400 shrink-0" />
-              <span>Live Price Calculator</span>
-            </div>
-          </div>
 
           <div className="pt-2">
             <button
@@ -50,14 +30,14 @@ export const CustomizerTeaser: React.FC = () => {
               className="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-black px-8 py-4 rounded-xl text-sm shadow-xl flex items-center gap-3 transition-all cursor-pointer"
             >
               <Palette className="w-5 h-5" />
-              <span>Launch Studio Customizer</span>
+              <span>START CUSTOMIZING</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Right Column Preview Canvas Simulator */}
-        <div className="lg:col-span-6">
+        {/* Left Column Preview Canvas Simulator */}
+        <div className="lg:col-span-6 lg:order-1">
           <div className="bg-zinc-950 border border-zinc-800 rounded-3xl p-6 shadow-2xl relative">
             <div className="flex items-center justify-between mb-4 border-b border-zinc-800 pb-3">
               <div className="flex items-center gap-2">

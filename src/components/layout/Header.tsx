@@ -217,18 +217,28 @@ export const Header: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) => 
 
           {/* User Profile / Admin Menu */}
           <div className="relative">
-            <button
-              onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-              className="flex items-center gap-2 p-1.5 rounded-xl border border-zinc-800 hover:border-yellow-400/50 bg-zinc-900 transition-all cursor-pointer"
-            >
-              <div className="w-7 h-7 rounded-lg bg-yellow-400 text-zinc-950 font-black flex items-center justify-center text-xs">
-                {user ? user.fullName.charAt(0) : <User className="w-4 h-4" />}
-              </div>
-              <span className="hidden sm:inline text-xs font-semibold max-w-[90px] truncate text-zinc-200">
-                {user ? user.fullName.split(' ')[0] : 'Account'}
-              </span>
-              <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
-            </button>
+            {user ? (
+              <button
+                onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                className="flex items-center gap-2 p-1.5 rounded-xl border border-zinc-800 hover:border-yellow-400/50 bg-zinc-900 transition-all cursor-pointer"
+              >
+                <div className="w-7 h-7 rounded-lg bg-yellow-400 text-zinc-950 font-black flex items-center justify-center text-xs">
+                  {user.fullName.charAt(0)}
+                </div>
+                <span className="hidden sm:inline text-xs font-semibold max-w-[90px] truncate text-zinc-200">
+                  {user.fullName.split(' ')[0]}
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
+              </button>
+            ) : (
+              <button
+                onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                className="flex items-center gap-2 pl-3 pr-3.5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-black text-xs transition-all cursor-pointer"
+              >
+                <User className="w-4 h-4" />
+                <span className="hidden sm:inline">My Account</span>
+              </button>
+            )}
 
             {userDropdownOpen && (
               <div className="absolute right-0 top-full mt-2 w-60 bg-zinc-900 border border-zinc-800 rounded-xl p-2 shadow-2xl z-50 text-sm">
@@ -363,6 +373,20 @@ export const Header: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) => 
                 </button>
               ))}
             </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 border-t border-zinc-800 pt-4">
+            <button
+              onClick={() => { setCurrentPage('about'); setMobileMenuOpen(false); }}
+              className="text-left font-semibold text-white hover:text-yellow-400"
+            >
+              About us
+            </button>
+            <button
+              onClick={() => { setCurrentPage('contact'); setMobileMenuOpen(false); }}
+              className="text-left font-semibold text-white hover:text-yellow-400"
+            >
+              Contact us
+            </button>
           </div>
         </div>
       )}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
-import { ShieldCheck, Truck, Clock, Phone, Mail, MapPin, CreditCard, Sparkles, Instagram, Facebook, Twitter } from 'lucide-react';
+import { ShieldCheck, Truck, Clock, Phone, CreditCard, MessageCircle, MapPin } from 'lucide-react';
 
 const logo = new URL('../../../logo.png', import.meta.url).href;
 
@@ -71,18 +71,14 @@ export const Footer: React.FC = () => {
           </p>
 
           <div className="space-y-2 text-xs text-zinc-400">
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-yellow-400 shrink-0" />
-              <span>Plot 12 Commercial Avenue, Yaba, Lagos State, Nigeria</span>
-            </div>
-            <div className="flex items-center gap-2">
+            <a href="https://wa.me/2347065600739" target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-yellow-400">
               <Phone className="w-4 h-4 text-yellow-400 shrink-0" />
-              <span>+234 800 TSHIRT (800 874 478) / +234 812 345 6789</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Mail className="w-4 h-4 text-yellow-400 shrink-0" />
-              <span>support@tshirtfactory.ng</span>
-            </div>
+              <span>07065600739</span>
+            </a>
+            <a href="https://wa.me/2349014453839" target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-yellow-400">
+              <Phone className="w-4 h-4 text-yellow-400 shrink-0" />
+              <span>09014453839</span>
+            </a>
           </div>
         </div>
 
@@ -206,17 +202,35 @@ export const Footer: React.FC = () => {
             <span className="bg-zinc-900 border border-zinc-800 px-2 py-1 rounded font-bold text-white text-[10px]">
               PAYSTACK
             </span>
-            <span className="bg-zinc-900 border border-zinc-800 px-2 py-1 rounded font-bold text-yellow-400 text-[10px]">
-              FLUTTERWAVE
+          </div>
+        </div>
+      </div>
+      {/* Bottom Store Info Bar */}
+      <div className="bg-yellow-400 text-zinc-950 py-5 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-bold">
+          <a
+            href="https://wa.me/2347065600739"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-2 justify-center sm:justify-start hover:underline"
+          >
+            <MessageCircle className="w-4 h-4 shrink-0" />
+            <span>
+              Need Help? <span className="font-medium">Chat with us</span>
             </span>
-            <span className="bg-zinc-900 border border-zinc-800 px-2 py-1 rounded font-bold text-blue-400 text-[10px]">
-              VISA
+          </a>
+
+          <a href="tel:+2347065600739" className="flex items-center gap-2 justify-center hover:underline">
+            <Phone className="w-4 h-4 shrink-0" />
+            <span>
+              Call Us <span className="font-medium">+234 706 560 0739</span>
             </span>
-            <span className="bg-zinc-900 border border-zinc-800 px-2 py-1 rounded font-bold text-red-400 text-[10px]">
-              MASTERCARD
-            </span>
-            <span className="bg-zinc-900 border border-zinc-800 px-2 py-1 rounded font-bold text-emerald-400 text-[10px]">
-              VERVE
+          </a>
+
+          <div className="flex items-center gap-2 justify-center sm:justify-end">
+            <MapPin className="w-4 h-4 shrink-0" />
+            <span>
+              Visit Our Store <span className="font-medium">Nationwide, Nigeria</span>
             </span>
           </div>
         </div>

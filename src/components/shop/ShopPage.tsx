@@ -2,26 +2,19 @@ import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { ProductCard } from '../home/FeaturedProducts';
 import { Product } from '../../types';
-import { CATEGORIES, COLORS } from '../../data/mockData';
-import { SlidersHorizontal, Search, X, Check, ArrowUpDown, MessageCircle } from 'lucide-react';
+import { CATEGORIES } from '../../data/mockData';
+import { SlidersHorizontal, ArrowUpDown } from 'lucide-react';
 import { formatNaira } from '../../lib/utils';
 
 export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = ({ onQuickView }) => {
   const { products, selectedCategory, setSelectedCategory, searchQuery, setSearchQuery } = useApp();
 
   const [priceRange, setPriceRange] = useState<number>(20000);
-  const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [selectedMaterials, setSelectedMaterials] = useState<string[]>([]);
   const [selectedStyles, setSelectedStyles] = useState<string[]>([]);
   const [selectedAudience, setSelectedAudience] = useState<'All' | 'Adult' | 'Children'>('All');
   const [sortBy, setSortBy] = useState<'popular' | 'price-low' | 'price-high' | 'rating' | 'newest'>('popular');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
-
-  const toggleColorFilter = (colorName: string) => {
-    setSelectedColors((prev) =>
-      prev.includes(colorName) ? prev.filter((c) => c !== colorName) : [...prev, colorName]
-    );
-  };
 
   const toggleMaterialFilter = (mat: string) => {
     setSelectedMaterials((prev) =>
@@ -39,7 +32,6 @@ export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = (
     setSelectedCategory('all');
     setSearchQuery('');
     setPriceRange(20000);
-    setSelectedColors([]);
     setSelectedMaterials([]);
     setSelectedStyles([]);
     setSelectedAudience('All');
@@ -68,12 +60,6 @@ export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = (
         // Audience
         if (selectedAudience !== 'All' && p.targetAudience !== selectedAudience) return false;
 
-        // Colors
-        if (selectedColors.length > 0) {
-          const pColorNames = p.colors.map((c) => c.name);
-          if (!selectedColors.some((sc) => pColorNames.includes(sc))) return false;
-        }
-
         // Materials
         if (selectedMaterials.length > 0 && !selectedMaterials.includes(p.material)) return false;
 
@@ -89,7 +75,7 @@ export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = (
         if (sortBy === 'newest') return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
         return (b.reviewCount || 0) - (a.reviewCount || 0); // default popular
       });
-  }, [products, selectedCategory, searchQuery, priceRange, selectedAudience, selectedColors, selectedMaterials, selectedStyles, sortBy]);
+  }, [products, selectedCategory, searchQuery, priceRange, selectedAudience, selectedMaterials, selectedStyles, sortBy]);
 
   return (
     <div className="bg-zinc-950 text-white min-h-screen py-8 border-b border-zinc-900">
@@ -109,7 +95,7 @@ export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = (
               className="lg:hidden bg-zinc-900 border border-zinc-800 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2"
             >
               <SlidersHorizontal className="w-4 h-4 text-yellow-400" />
-              <span>Filters ({selectedColors.length + selectedMaterials.length + selectedStyles.length})</span>
+              <span>Filters ({selectedMaterials.length + selectedStyles.length})</span>
             </button>
 
             {/* Sort Dropdown */}
@@ -158,29 +144,6 @@ export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = (
           ))}
         </div>
 
-        {selectedCategory === 'school-uniforms' ? (
-          <section className="mx-auto max-w-3xl py-10 sm:py-16">
-            <div className="rounded-3xl border border-yellow-400/30 bg-zinc-900 p-8 text-center shadow-2xl sm:p-12">
-              <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-yellow-400 text-zinc-950">
-                <MessageCircle className="h-7 w-7" />
-              </div>
-              <span className="text-xs font-bold uppercase tracking-widest text-yellow-400">Branded Uniform Orders</span>
-              <h2 className="mt-2 text-3xl font-black text-white sm:text-4xl">Branded Uniforms in Bulk</h2>
-              <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-zinc-300 sm:text-base">
-                For bulk branded uniform orders, contact us directly and our team will help with quantities, sizing, branding, and delivery.
-              </p>
-                <a
-                href="https://wa.me/2347065600739?text=Hello%2C%20I%27d%20like%20to%20place%20a%20bulk%20branded%20uniform%20order."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-8 inline-flex items-center justify-center gap-3 rounded-xl bg-yellow-400 px-7 py-4 text-base font-black text-zinc-950 transition-all hover:scale-[1.02] hover:bg-yellow-300"
-              >
-                <MessageCircle className="h-5 w-5" />
-                <span>Chat on WhatsApp — 07065600739</span>
-              </a>
-            </div>
-          </section>
-        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Desktop Filter Sidebar */}
           <div className={`space-y-6 lg:block ${mobileFilterOpen ? 'block' : 'hidden'}`}>
@@ -233,33 +196,6 @@ export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = (
                   onChange={(e) => setPriceRange(Number(e.target.value))}
                   className="w-full accent-yellow-400 bg-zinc-950 rounded-lg cursor-pointer"
                 />
-              </div>
-
-              {/* Color Swatch Filters */}
-              <div>
-                <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
-                  Colors
-                </label>
-                <div className="flex items-center gap-2 flex-wrap">
-                  {COLORS.map((col) => {
-                    const isSelected = selectedColors.includes(col.name);
-                    return (
-                      <button
-                        key={col.id}
-                        onClick={() => toggleColorFilter(col.name)}
-                        className={`w-7 h-7 rounded-full border-2 transition-all flex items-center justify-center ${
-                          isSelected ? 'border-yellow-400 scale-110' : 'border-zinc-800'
-                        }`}
-                        style={{ backgroundColor: col.hex }}
-                        title={col.name}
-                      >
-                        {isSelected && (
-                          <Check className={`w-3.5 h-3.5 ${col.hex === '#FFFFFF' ? 'text-black' : 'text-white'}`} />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
 
               {/* Material Filter */}
@@ -343,7 +279,6 @@ export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = (
             )}
           </div>
         </div>
-        )}
       </div>
     </div>
   );
