@@ -54,7 +54,7 @@ export const Hero: React.FC = () => {
     <section className="bg-zinc-950 text-white">
       <div className="relative">
         {activeSlide === 0 ? (
-          <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-8 items-center min-h-[560px] sm:min-h-[600px]">
+          <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-10 sm:py-14 md:py-16 lg:py-20 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-8 items-center min-h-[960px] sm:min-h-[860px] md:min-h-[600px]">
             {/* Left Column */}
             <div className="space-y-5 sm:space-y-6">
               <motion.div
@@ -62,7 +62,7 @@ export const Hero: React.FC = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-yellow-400"
+                className="flex items-center gap-2 text-sm sm:text-base font-bold uppercase tracking-[0.15em] sm:tracking-[0.2em] text-yellow-400"
               >
                 <span>Quality</span>
                 <span className="w-1 h-1 rounded-full bg-yellow-400" />
@@ -76,7 +76,7 @@ export const Hero: React.FC = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
-                className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95]"
+                className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[0.92]"
               >
                 <span className="block text-white">PREMIUM</span>
                 <span className="block text-yellow-400">T-SHIRTS</span>
@@ -165,7 +165,7 @@ export const Hero: React.FC = () => {
           </div>
         ) : (
           <div className="bg-zinc-100 text-zinc-950">
-            <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center min-h-[560px] sm:min-h-[600px]">
+            <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-14 sm:py-16 md:py-20 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-center min-h-[960px] sm:min-h-[860px] md:min-h-[600px]">
               {/* Left Column */}
               <motion.div
                 key="uniforms-text"
@@ -176,7 +176,7 @@ export const Hero: React.FC = () => {
               >
                 <Sunburst />
 
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.05]">
+                <h1 className="text-5xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[1.02]">
                   <span className="block text-zinc-950">SCHOOL UNIFORMS</span>
                   <span className="block text-zinc-950">&amp; WORK UNIFORMS</span>
                   <span className="block text-yellow-500">MADE FOR YOU!</span>
