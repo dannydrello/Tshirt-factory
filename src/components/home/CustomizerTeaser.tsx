@@ -1,7 +1,16 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { Palette, ArrowRight, Crown } from 'lucide-react';
+import { Shirt, ArrowRight, Crown, Upload, Printer } from 'lucide-react';
 import { COLORS } from '../../data/mockData';
+
+const CUSTOM_SHIRT_IMAGE = new URL('../../../store/custom.png', import.meta.url).href;
+
+const STEPS = [
+  { icon: Upload, title: 'Upload Your', subtitle: 'Design' },
+  { icon: Shirt, title: 'Choose Your', subtitle: 'Colors & Size' },
+  { icon: Printer, title: 'We Print With', subtitle: 'Perfect Quality' },
+  { icon: Shirt, title: 'You Wear It', subtitle: 'With Pride' },
+];
 
 export const CustomizerTeaser: React.FC = () => {
   const { setCurrentPage } = useApp();
@@ -20,16 +29,36 @@ export const CustomizerTeaser: React.FC = () => {
             </span>
           </h2>
 
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-5">
+            {STEPS.map((step, index) => (
+              <div
+                key={step.title + step.subtitle}
+                className={`flex flex-col items-center text-center gap-2 sm:border-r sm:border-zinc-800 sm:pr-4 ${
+                  index === STEPS.length - 1 ? 'sm:border-r-0 sm:pr-0' : ''
+                }`}
+              >
+                <step.icon className="w-6 h-6 text-yellow-400" />
+                <p className="text-[11px] font-bold uppercase leading-tight text-zinc-200">
+                  {step.title}
+                  <br />
+                  {step.subtitle}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="border-t border-dashed border-zinc-700" />
+
           <p className="text-zinc-300 text-sm sm:text-base leading-relaxed max-w-md">
-            Upload your design, choose your preferred T-shirt, we&apos;ll handle the rest with perfect quality.
+            Upload your design, choose your colors and size. We&apos;ll handle the rest with perfect quality.
           </p>
 
           <div className="pt-2">
             <button
               onClick={() => setCurrentPage('designer')}
-              className="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-black px-8 py-4 rounded-xl text-sm shadow-xl flex items-center gap-3 transition-all cursor-pointer"
+              className="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-black px-8 py-4 rounded-xl text-sm shadow-xl border-2 border-dashed border-zinc-950/40 flex items-center gap-3 transition-all cursor-pointer"
             >
-              <Palette className="w-5 h-5" />
+              <Shirt className="w-5 h-5" />
               <span>START CUSTOMIZING</span>
               <ArrowRight className="w-4 h-4" />
             </button>
@@ -38,48 +67,34 @@ export const CustomizerTeaser: React.FC = () => {
 
         {/* Left Column — "Your Design Here" Mockup */}
         <div className="lg:col-span-6 lg:order-1">
-          <div className="relative max-w-sm mx-auto pb-10 pl-6">
-            <div className="relative aspect-square rounded-3xl bg-zinc-950 border border-zinc-800 p-10 flex items-center justify-center shadow-2xl">
-              <svg viewBox="0 0 400 400" className="w-full h-full max-w-[220px] drop-shadow-2xl">
-                {/* Shirt Base Silhouette */}
-                <path
-                  d="M 120 70 L 150 40 C 180 55 220 55 250 40 L 280 70 L 340 120 L 300 170 L 270 140 L 270 360 L 130 360 L 130 140 L 100 170 L 60 120 Z"
-                  fill="#fafafa"
-                  stroke="#d4d4d8"
-                  strokeWidth="3"
-                />
-                {/* Collar detail */}
-                <path
-                  d="M 150 40 C 180 65 220 65 250 40"
-                  fill="none"
-                  stroke="#e4e4e7"
-                  strokeWidth="4"
-                />
-              </svg>
+          <div className="relative max-w-sm mx-auto pb-10 pl-6 pt-4 pr-4">
+            {/* Dash marks accent */}
+            <svg
+              viewBox="0 0 40 40"
+              className="absolute -top-1 left-2 w-8 h-8 text-white/70 -rotate-12"
+            >
+              <line x1="4" y1="30" x2="10" y2="14" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              <line x1="16" y1="34" x2="20" y2="16" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              <line x1="28" y1="30" x2="30" y2="18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+            </svg>
 
-              {/* "Your Design Here" text overlay */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 pointer-events-none">
-                <span className="font-display text-3xl sm:text-4xl tracking-wide text-zinc-950 -rotate-2">
-                  YOUR
-                </span>
-                <span className="font-display text-3xl sm:text-4xl tracking-wide text-yellow-500 rotate-1">
-                  DESIGN
-                </span>
-                <span className="font-display text-3xl sm:text-4xl tracking-wide text-zinc-950 -rotate-1">
-                  HERE
-                </span>
-              </div>
-
-              <Crown className="absolute top-6 right-8 w-8 h-8 text-yellow-400 rotate-12" />
+            <div className="relative rounded-3xl bg-zinc-950 border border-zinc-800 p-4 shadow-2xl">
+              <img
+                src={CUSTOM_SHIRT_IMAGE}
+                alt="White T-shirt mockup printed with 'Your Design Here'"
+                className="w-full h-auto rounded-2xl"
+              />
             </div>
 
+            <Crown className="absolute -top-3 right-2 w-9 h-9 text-yellow-400 rotate-12" />
+
             {/* Choose Your Colors panel */}
-            <div className="absolute -bottom-2 -left-2 sm:left-0 bg-zinc-950 border border-zinc-800 rounded-2xl p-4 shadow-2xl w-40">
+            <div className="absolute -bottom-2 -left-2 sm:left-0 bg-zinc-950 border border-zinc-800 rounded-2xl p-4 shadow-2xl w-44">
               <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">
                 Choose Your Colors
               </p>
               <div className="grid grid-cols-4 gap-2">
-                {COLORS.slice(0, 8).map((col) => (
+                {COLORS.slice(0, 10).map((col) => (
                   <button
                     key={col.id}
                     onClick={() => setSelectedColor(col)}
