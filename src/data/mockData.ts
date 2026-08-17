@@ -10,22 +10,24 @@ const STORE_IMAGES = [
 ];
 
 const STORE_PLAIN_NAMES = [
-  'Black Plain Tee',
-  'Blue Plain Tee',
-  'Green Plain Tee',
-  'Lemon Plain Tee',
-  'White Plain Tee',
-  'Yellow Plain Tee',
+  'Black Plain T-Shirt',
+  'Blue Plain T-Shirt',
+  'Green Plain T-Shirt',
+  'Lemon Plain T-Shirt',
+  'White Plain T-Shirt',
+  'Yellow Plain T-Shirt',
 ];
 
 const CHILDREN_IMAGES = [
-  new URL('../../childrenstore/c1.jpg', import.meta.url).href,
-  new URL('../../childrenstore/c2.jpg', import.meta.url).href,
-  new URL('../../childrenstore/c3.jpg', import.meta.url).href,
-  new URL('../../childrenstore/c4.jpg', import.meta.url).href,
-  new URL('../../childrenstore/c5.jpg', import.meta.url).href,
-  new URL('../../childrenstore/c6.jpg', import.meta.url).href,
+  new URL('../../store/Children branded tshirt1.png', import.meta.url).href,
+  new URL('../../store/Children branded tshirt2.png', import.meta.url).href,
+  new URL('../../store/Children branded tshirt3.png', import.meta.url).href,
 ];
+
+const CHILDREN_PLAIN_BLUE = new URL('../../store/bluectee.png', import.meta.url).href;
+const CHILDREN_PLAIN_PURPLE = new URL('../../store/purplectee.png', import.meta.url).href;
+const CHILDREN_PLAIN_PINK = new URL('../../store/pinkctee.png', import.meta.url).href;
+const CHILDREN_PLAIN_PINK_2 = new URL('../../store/pinkctee2.png', import.meta.url).href;
 
 export const COLORS: ColorOption[] = [
   { id: 'black', name: 'Jet Black', hex: '#111827', shirtOverlayColor: '#18181b' },
@@ -46,21 +48,21 @@ export const CATEGORIES: CategoryInfo[] = [
     name: 'Adult Plain Shirts',
     description: '100% Premium Cotton & Dry-Fit blanks ready for everyday wear or custom branding.',
     image: STORE_IMAGES[0],
-    itemCount: 7,
+    itemCount: 6,
   },
   {
     id: 'children-plain',
     name: "Children's Plain Shirts",
     description: 'Soft, hypoallergenic, durable plain tees tailored for children of all ages.',
-    image: CHILDREN_IMAGES[1],
-    itemCount: 4,
+    image: CHILDREN_PLAIN_BLUE,
+    itemCount: 3,
   },
   {
     id: 'adult-branded',
     name: 'Adult Branded Shirts',
     description: 'Exclusive streetwear designs, Lagos urban prints, and ready-to-wear graphics.',
-    image: STORE_IMAGES[0],
-    itemCount: 1,
+    image: new URL('../../store/Stone wash black.png', import.meta.url).href,
+    itemCount: 2,
   },
   {
     id: 'children-branded',
@@ -80,15 +82,15 @@ export const CATEGORIES: CategoryInfo[] = [
     id: 'plain-caps',
     name: 'Plain Caps & Headwear',
     description: 'Snapbacks, baseball caps, and bucket hats designed for custom embroidery.',
-    image: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=800&auto=format&fit=crop&q=80',
-    itemCount: 14,
+    image: new URL('../../store/Black plain.png', import.meta.url).href,
+    itemCount: 0,
   },
   {
     id: 'custom-printing',
     name: 'Custom Printing Services',
     description: 'High-definition DTF, Screen Printing, and Embroidery for events, brands & teams.',
-    image: 'https://images.unsplash.com/photo-1562157873-818bc0726f68?w=800&auto=format&fit=crop&q=80',
-    itemCount: 15,
+    image: new URL('../../store/premium T shirts.png', import.meta.url).href,
+    itemCount: 0,
   },
 ];
 
@@ -96,18 +98,15 @@ const LEGACY_PRODUCTS: Product[] = [
  
   {
     id: 'p-4',
-    name: 'Lagos Hustle & Gold Urban Oversized Graphic Tee',
-    slug: 'lagos-hustle-gold-oversized-tee',
-    price: 14500,
-    originalPrice: 18000,
-    description: 'High-density DTF printed graphic tee celebrating the vibrant energy of Lagos. Dropped shoulder streetwear cut with premium soft wash.',
+    name: 'Stone Wash Black T-Shirt',
+    slug: 'stone-wash-black-t-shirt',
+    price: 18000,
+    originalPrice: 22000,
+    description: 'Premium black stone-wash T-shirt with a soft worn-in finish and heavyweight feel.',
     fabricInfo: '100% Heavyweight Cotton | 230 GSM | Acid Wash finish',
     category: 'adult-branded',
     categoryName: 'Adult Branded Shirts',
-    images: [
-      'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=800&auto=format&fit=crop&q=80',
-    ],
+    images: [new URL('../../store/Stone wash black.png', import.meta.url).href],
     colors: [COLORS[0], COLORS[1], COLORS[2]],
     sizes: ['M', 'L', 'XL', 'XXL'],
     material: 'Premium Cotton',
@@ -122,7 +121,7 @@ const LEGACY_PRODUCTS: Product[] = [
   },
   {
     id: 'uniform-1',
-    name: 'Branded Uniform Set A',
+    name: 'Branded Uniforms 1',
     slug: 'branded-uniforms-set-a',
     price: 18000,
     originalPrice: 22000,
@@ -144,7 +143,7 @@ const LEGACY_PRODUCTS: Product[] = [
   },
   {
     id: 'uniform-2',
-    name: 'Branded Uniform Set B',
+    name: 'Branded Uniforms 2',
     slug: 'branded-uniforms-set-b',
     price: 18000,
     originalPrice: 22000,
@@ -166,7 +165,7 @@ const LEGACY_PRODUCTS: Product[] = [
   },
   {
     id: 'uniform-3',
-    name: 'Branded Uniform Set C',
+    name: 'Branded Uniforms 3',
     slug: 'branded-uniforms-set-c',
     price: 18000,
     originalPrice: 22000,
@@ -188,7 +187,7 @@ const LEGACY_PRODUCTS: Product[] = [
   },
   {
     id: 'premium-1',
-    name: 'Premium Heavyweight Tee',
+    name: 'Premium T-Shirts',
     slug: 'premium-heavyweight-tee',
     price: 18000,
     originalPrice: 22000,
@@ -205,54 +204,6 @@ const LEGACY_PRODUCTS: Product[] = [
     isFeatured: true,
     rating: 4.9,
     reviewCount: 12,
-    customizable: true,
-    variants: [],
-  },
-  {
-    id: 'p-5',
-    name: "Junior Explorer Soft Cotton Kids Tee",
-    slug: 'junior-explorer-soft-kids-tee',
-    price: 5500,
-    originalPrice: 7000,
-    description: 'Ultra-soft, organic combed cotton tee for toddlers and youngsters. Tagless comfort design that prevents skin irritation.',
-    fabricInfo: '100% Hypoallergenic Cotton | 180 GSM',
-    category: 'children-plain',
-    categoryName: "Children's Plain Shirts",
-    images: [
-      'https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?w=800&auto=format&fit=crop&q=80',
-    ],
-    colors: [COLORS[0], COLORS[1], COLORS[2], COLORS[5], COLORS[7], COLORS[9]],
-    sizes: ['2-3 Yrs', '4-5 Yrs', '6-7 Yrs', '8-9 Yrs', '10-12 Yrs'],
-    material: 'Cotton',
-    style: 'Round Neck',
-    targetAudience: 'Children',
-    isFeatured: true,
-    rating: 4.8,
-    reviewCount: 38,
-    customizable: true,
-    variants: [],
-  },
-  {
-    id: 'p-7',
-    name: 'Pro-Structure Snapback Cap',
-    slug: 'pro-structure-snapback-cap',
-    price: 6000,
-    originalPrice: 7500,
-    description: 'Structured 6-panel snapback cap with flat visor and adjustable plastic strap. Ideal surface for front embroidery or 3D foam logos.',
-    fabricInfo: '100% Acrylic Twill | Heavy Structured Crown',
-    category: 'plain-caps',
-    categoryName: 'Plain Caps & Headwear',
-    images: [
-      'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=800&auto=format&fit=crop&q=80',
-    ],
-    colors: [COLORS[0], COLORS[1], COLORS[2], COLORS[3], COLORS[5]],
-    sizes: ['One Size Fits All'],
-    material: 'Cotton',
-    style: 'Cap',
-    targetAudience: 'Adult',
-    isFeatured: true,
-    rating: 4.9,
-    reviewCount: 57,
     customizable: true,
     variants: [],
   },
@@ -286,22 +237,17 @@ const STORE_PRODUCTS: Product[] = STORE_IMAGES.map((image, index) => {
 });
 
 const CHILDREN_PRODUCTS: Product[] = CHILDREN_IMAGES.map((image, index) => {
-  const isPlain = index >= 3;
-  const number = String(index + 1).padStart(2, '0');
-
   return {
     id: `children-${index + 1}`,
-    name: isPlain ? `Kids' Soft Cotton Tee ${number}` : `Kids' Inspirational Graphic Tee ${number}`,
+    name: `Children Branded T-Shirt ${index + 1}`,
     slug: `children-store-tee-${index + 1}`,
-    price: isPlain ? 5500 : 4500,
-    originalPrice: isPlain ? 7000 : 9000,
+    price: 4500,
+    originalPrice: 9000,
     description: 'A soft, comfortable children’s tee designed for everyday play, outings, and special occasions.',
     fabricInfo: 'Soft Hypoallergenic Cotton | Kid-Friendly Finish',
-    category: isPlain ? 'children-plain' : 'children-branded',
-    categoryName: isPlain ? "Children's Plain Shirts" : "Children's Branded Shirts",
-    images: isPlain
-      ? [image]
-      : [new URL(`../../store/Children branded tshirt${index + 1}.png`, import.meta.url).href],
+    category: 'children-branded',
+    categoryName: "Children's Branded Shirts",
+    images: [image],
     colors: [COLORS[0], COLORS[1], COLORS[2], COLORS[5], COLORS[9]],
     sizes: ['2-3 Yrs', '4-5 Yrs', '6-7 Yrs', '8-9 Yrs', '10-12 Yrs'],
     material: 'Cotton',
@@ -311,12 +257,84 @@ const CHILDREN_PRODUCTS: Product[] = CHILDREN_IMAGES.map((image, index) => {
     isNew: true,
     rating: 4.8,
     reviewCount: 18 + index * 2,
-    customizable: isPlain,
+    customizable: false,
     variants: [],
   };
 });
 
-export const PRODUCTS: Product[] = [...STORE_PRODUCTS, ...CHILDREN_PRODUCTS, ...LEGACY_PRODUCTS];
+const CHILDREN_PLAIN_PRODUCTS: Product[] = [
+  {
+    id: 'children-plain-1',
+    name: 'Children Plain T-Shirt - Navy Blue',
+    slug: 'children-plain-tee-navy',
+    price: 3500,
+    originalPrice: 4500,
+    description: 'A soft, comfortable plain tee for kids, perfect for everyday wear or custom branding.',
+    fabricInfo: 'Soft Hypoallergenic Cotton | Kid-Friendly Finish',
+    category: 'children-plain',
+    categoryName: "Children's Plain Shirts",
+    images: [CHILDREN_PLAIN_BLUE],
+    colors: [COLORS[3]],
+    sizes: ['2-3 Yrs', '4-5 Yrs', '6-7 Yrs', '8-9 Yrs', '10-12 Yrs'],
+    material: 'Cotton',
+    style: 'Round Neck',
+    targetAudience: 'Children',
+    isFeatured: true,
+    isNew: true,
+    rating: 4.8,
+    reviewCount: 9,
+    customizable: true,
+    variants: [],
+  },
+  {
+    id: 'children-plain-2',
+    name: 'Children Plain T-Shirt - Royal Purple',
+    slug: 'children-plain-tee-purple',
+    price: 3500,
+    originalPrice: 4500,
+    description: 'A soft, comfortable plain tee for kids, perfect for everyday wear or custom branding.',
+    fabricInfo: 'Soft Hypoallergenic Cotton | Kid-Friendly Finish',
+    category: 'children-plain',
+    categoryName: "Children's Plain Shirts",
+    images: [CHILDREN_PLAIN_PURPLE],
+    colors: [COLORS[8]],
+    sizes: ['2-3 Yrs', '4-5 Yrs', '6-7 Yrs', '8-9 Yrs', '10-12 Yrs'],
+    material: 'Cotton',
+    style: 'Round Neck',
+    targetAudience: 'Children',
+    isFeatured: true,
+    isNew: true,
+    rating: 4.8,
+    reviewCount: 7,
+    customizable: true,
+    variants: [],
+  },
+  {
+    id: 'children-plain-3',
+    name: 'Children Plain T-Shirt - Rose Pink',
+    slug: 'children-plain-tee-pink',
+    price: 3500,
+    originalPrice: 4500,
+    description: 'A soft, comfortable plain tee for kids, perfect for everyday wear or custom branding.',
+    fabricInfo: 'Soft Hypoallergenic Cotton | Kid-Friendly Finish',
+    category: 'children-plain',
+    categoryName: "Children's Plain Shirts",
+    images: [CHILDREN_PLAIN_PINK, CHILDREN_PLAIN_PINK_2],
+    colors: [COLORS[9]],
+    sizes: ['2-3 Yrs', '4-5 Yrs', '6-7 Yrs', '8-9 Yrs', '10-12 Yrs'],
+    material: 'Cotton',
+    style: 'Round Neck',
+    targetAudience: 'Children',
+    isFeatured: true,
+    isNew: true,
+    rating: 4.8,
+    reviewCount: 11,
+    customizable: true,
+    variants: [],
+  },
+];
+
+export const PRODUCTS: Product[] = [...STORE_PRODUCTS, ...CHILDREN_PRODUCTS, ...CHILDREN_PLAIN_PRODUCTS, ...LEGACY_PRODUCTS];
 
 export const REVIEWS: Review[] = [
   {
