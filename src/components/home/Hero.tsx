@@ -14,11 +14,11 @@ import {
 } from 'lucide-react';
 
 const RACK_IMAGE = new URL('../../../store/hero-shirts-rack.jpg', import.meta.url).href;
-const STORE_IMAGE = new URL('../../../background2.jpg', import.meta.url).href;
+const UNIFORMS_IMAGE = new URL('../../../store/uniforms-team.jpg', import.meta.url).href;
 
 const HERO_SLIDES = [
   { image: RACK_IMAGE, alt: 'Rack of premium T-shirts ready for custom printing', showContent: true },
-  { image: STORE_IMAGE, alt: 'Inside the T-Shirt Factory store', showContent: false },
+  { image: UNIFORMS_IMAGE, alt: 'Students and staff wearing custom-branded school and work uniforms', showContent: false },
 ];
 
 const HERO_PERKS = [
