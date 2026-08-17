@@ -13,7 +13,7 @@ import {
   MapPin,
 } from 'lucide-react';
 
-const RACK_IMAGE = new URL('../../../store/hero-shirts-rack.jpg', import.meta.url).href;
+const RACK_IMAGE = new URL('../../../store/hero-shirts-rack.png', import.meta.url).href;
 const UNIFORMS_IMAGE = new URL('../../../store/uniforms-team.jpg', import.meta.url).href;
 
 const HERO_SLIDES = [
@@ -65,8 +65,8 @@ export const Hero: React.FC = () => {
       {/* Dark gradient so text stays readable, only when this slide carries copy */}
       {slide.showContent && (
         <>
-          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/50 to-zinc-950/10 sm:bg-gradient-to-r sm:from-zinc-950 sm:via-zinc-950/85 sm:to-zinc-950/35" />
-          <div className="absolute inset-0 hidden sm:block bg-gradient-to-t from-zinc-950/80 via-transparent to-zinc-950/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/40 to-zinc-950/5 sm:bg-gradient-to-r sm:from-zinc-950 sm:via-zinc-950/60 sm:to-transparent" />
+          <div className="absolute inset-0 hidden sm:block bg-gradient-to-t from-zinc-950/50 via-transparent to-zinc-950/10" />
         </>
       )}
 
