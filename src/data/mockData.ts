@@ -20,8 +20,6 @@ const STORE_PLAIN_NAMES = [
 
 const CHILDREN_IMAGES = [
   new URL('../../store/Children branded tshirt1.png', import.meta.url).href,
-  new URL('../../store/Children branded tshirt2.png', import.meta.url).href,
-  new URL('../../store/Children branded tshirt3.png', import.meta.url).href,
 ];
 
 const CHILDREN_PLAIN_BLUE = new URL('../../store/bluectee.png', import.meta.url).href;
@@ -69,7 +67,7 @@ export const CATEGORIES: CategoryInfo[] = [
     name: "Children's Branded Shirts",
     description: 'Fun, expressive graphic apparel made for school, sports, and casual events.',
     image: CHILDREN_IMAGES[0],
-    itemCount: 3,
+    itemCount: 1,
   },
   {
     id: 'school-uniforms',
