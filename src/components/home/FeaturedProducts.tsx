@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Product } from '../../types';
 import { useApp } from '../../context/AppContext';
 import { formatNaira } from '../../lib/utils';
@@ -11,7 +11,7 @@ interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }) => {
   const { addToCart, toggleWishlist, wishlist, customizeProduct, openProductDetail } = useApp();
-  const [selectedColor, setSelectedColor] = useState(product.colors[0]);
+  const selectedColor = product.colors[0];
   const isWishlisted = wishlist.includes(product.id);
 
   const handleQuickAdd = (e: React.MouseEvent) => {
@@ -114,29 +114,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }
           <h3 className="font-bold text-white text-sm line-clamp-2 leading-snug group-hover:text-yellow-400 transition-colors">
             {product.name}
           </h3>
-
-          {/* Color Swatches */}
-          <div className="flex items-center gap-1.5">
-            {product.colors.slice(0, 5).map((col) => (
-              <button
-                key={col.id}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedColor(col);
-                }}
-                className={`w-4 h-4 rounded-full border transition-all ${
-                  selectedColor.id === col.id ? 'border-yellow-400 scale-125' : 'border-zinc-700'
-                }`}
-                style={{ backgroundColor: col.hex }}
-                title={col.name}
-              />
-            ))}
-            {product.colors.length > 5 && (
-              <span className="text-[10px] text-zinc-500 font-bold ml-1">
-                +{product.colors.length - 5}
-              </span>
-            )}
-          </div>
 
           <p className="text-xs text-zinc-400 font-medium">
             Material: <span className="text-zinc-200">{product.material}</span>

@@ -10,17 +10,10 @@ export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = (
   const { products, selectedCategory, setSelectedCategory, searchQuery, setSearchQuery } = useApp();
 
   const [priceRange, setPriceRange] = useState<number>(20000);
-  const [selectedMaterials, setSelectedMaterials] = useState<string[]>([]);
   const [selectedStyles, setSelectedStyles] = useState<string[]>([]);
   const [selectedAudience, setSelectedAudience] = useState<'All' | 'Adult' | 'Children'>('All');
   const [sortBy, setSortBy] = useState<'popular' | 'price-low' | 'price-high' | 'rating' | 'newest'>('popular');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
-
-  const toggleMaterialFilter = (mat: string) => {
-    setSelectedMaterials((prev) =>
-      prev.includes(mat) ? prev.filter((m) => m !== mat) : [...prev, mat]
-    );
-  };
 
   const toggleStyleFilter = (sty: string) => {
     setSelectedStyles((prev) =>
@@ -32,7 +25,6 @@ export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = (
     setSelectedCategory('all');
     setSearchQuery('');
     setPriceRange(20000);
-    setSelectedMaterials([]);
     setSelectedStyles([]);
     setSelectedAudience('All');
     setSortBy('popular');
@@ -60,9 +52,6 @@ export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = (
         // Audience
         if (selectedAudience !== 'All' && p.targetAudience !== selectedAudience) return false;
 
-        // Materials
-        if (selectedMaterials.length > 0 && !selectedMaterials.includes(p.material)) return false;
-
         // Styles
         if (selectedStyles.length > 0 && !selectedStyles.includes(p.style)) return false;
 
@@ -75,7 +64,7 @@ export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = (
         if (sortBy === 'newest') return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
         return (b.reviewCount || 0) - (a.reviewCount || 0); // default popular
       });
-  }, [products, selectedCategory, searchQuery, priceRange, selectedAudience, selectedMaterials, selectedStyles, sortBy]);
+  }, [products, selectedCategory, searchQuery, priceRange, selectedAudience, selectedStyles, sortBy]);
 
   return (
     <div className="bg-zinc-950 text-white min-h-screen py-8 border-b border-zinc-900">
@@ -95,7 +84,7 @@ export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = (
               className="lg:hidden bg-zinc-900 border border-zinc-800 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2"
             >
               <SlidersHorizontal className="w-4 h-4 text-yellow-400" />
-              <span>Filters ({selectedMaterials.length + selectedStyles.length})</span>
+              <span>Filters ({selectedStyles.length})</span>
             </button>
 
             {/* Sort Dropdown */}
@@ -196,32 +185,6 @@ export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = (
                   onChange={(e) => setPriceRange(Number(e.target.value))}
                   className="w-full accent-yellow-400 bg-zinc-950 rounded-lg cursor-pointer"
                 />
-              </div>
-
-              {/* Material Filter */}
-              <div>
-                <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
-                  Fabric / Material
-                </label>
-                <div className="space-y-1.5 text-xs text-zinc-300">
-                  {['Cotton', 'Polyester', 'Dry Fit', 'Premium Cotton'].map((mat) => {
-                    const checked = selectedMaterials.includes(mat);
-                    return (
-                      <label
-                        key={mat}
-                        className="flex items-center gap-2 cursor-pointer hover:text-white"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleMaterialFilter(mat)}
-                          className="accent-yellow-400 rounded"
-                        />
-                        <span>{mat}</span>
-                      </label>
-                    );
-                  })}
-                </div>
               </div>
 
               {/* Style Filter */}
