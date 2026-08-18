@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { formatNaira } from '../../lib/utils';
-import { Order, OrderStatus, Product } from '../../types';
+import { CategoryId, Order, OrderStatus, Product } from '../../types';
 import { COUPONS } from '../../data/mockData';
 import {
   ShieldAlert,
@@ -17,19 +17,94 @@ import {
   CheckCircle2,
   Printer,
   FileSpreadsheet,
+  ImagePlus,
+  X,
 } from 'lucide-react';
 
+// Downscales the uploaded photo to a reasonable max dimension before it's stored as a
+// data URL, so a raw phone photo doesn't turn into a multi-megabyte database row.
+const resizeImageToDataUrl = (file: File, maxDimension = 1000): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const scale = Math.min(1, maxDimension / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return reject(new Error('Canvas not supported.'));
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Could not read that image file.'));
+    };
+    img.src = objectUrl;
+  });
+};
+
 export const AdminDashboard: React.FC = () => {
-  const { orders, updateOrderStatus, products, updateProductPrice, showToast } = useApp();
+  const { orders, updateOrderStatus, products, updateProductPrice, addProduct, categories, showToast } = useApp();
 
   const [adminTab, setAdminTab] = useState<'analytics' | 'orders' | 'products' | 'coupons'>('analytics');
 
   // New product form modal state
   const [addProductModalOpen, setAddProductModalOpen] = useState(false);
   const [newProductName, setNewProductName] = useState('');
-  const [newProductPrice, setNewProductPrice] = useState('8500');
+  const [newProductPrice, setNewProductPrice] = useState('');
+  const [newProductCategory, setNewProductCategory] = useState<CategoryId | ''>('');
+  const [newProductDescription, setNewProductDescription] = useState('');
+  const [newProductImage, setNewProductImage] = useState<string | null>(null);
+  const [isSubmittingProduct, setIsSubmittingProduct] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [editingPrice, setEditingPrice] = useState('');
+
+  const resetAddProductForm = () => {
+    setNewProductName('');
+    setNewProductPrice('');
+    setNewProductCategory('');
+    setNewProductDescription('');
+    setNewProductImage(null);
+  };
+
+  const handleAddProductImage = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      setNewProductImage(await resizeImageToDataUrl(file));
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Could not read that image.', 'error');
+    }
+  };
+
+  const handleAddProductSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!newProductImage) return showToast('Add a photo for this item.', 'error');
+    if (!newProductCategory) return showToast('Choose a category.', 'error');
+    const price = Number(newProductPrice);
+    if (!newProductName.trim()) return showToast('Give this item a name.', 'error');
+    if (!Number.isFinite(price) || price <= 0) return showToast('Enter a valid price.', 'error');
+
+    setIsSubmittingProduct(true);
+    try {
+      await addProduct({
+        name: newProductName.trim(),
+        price,
+        categoryId: newProductCategory,
+        description: newProductDescription.trim(),
+        imageDataUrl: newProductImage,
+      });
+      resetAddProductForm();
+      setAddProductModalOpen(false);
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Could not add this product.', 'error');
+    } finally {
+      setIsSubmittingProduct(false);
+    }
+  };
 
   const totalRevenue = orders.reduce((sum, o) => sum + o.grandTotal, 0);
 
@@ -222,6 +297,124 @@ export const AdminDashboard: React.FC = () => {
               <div className="flex gap-2">
                 <button type="button" onClick={() => setEditingProduct(null)} className="flex-1 border border-zinc-700 rounded-xl py-2">Cancel</button>
                 <button type="submit" className="flex-1 bg-yellow-400 text-zinc-950 font-black rounded-xl py-2">Save price</button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {addProductModalOpen && (
+          <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
+            <form
+              onSubmit={handleAddProductSubmit}
+              className="w-full max-w-md bg-zinc-900 border border-zinc-700 rounded-2xl p-6 space-y-4 my-8"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="font-black text-lg">Add New Apparel Item</h3>
+                <button
+                  type="button"
+                  onClick={() => { setAddProductModalOpen(false); resetAddProductForm(); }}
+                  className="p-1.5 text-zinc-400 hover:text-white"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Image upload */}
+              <div>
+                <label className="block text-xs text-zinc-400 mb-2">Photo</label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => handleAddProductImage(e.target.files?.[0])}
+                />
+                {newProductImage ? (
+                  <div className="relative">
+                    <img src={newProductImage} alt="" className="w-full aspect-square object-cover rounded-2xl bg-zinc-950" />
+                    <button
+                      type="button"
+                      onClick={() => setNewProductImage(null)}
+                      className="absolute top-2 right-2 bg-zinc-950/80 border border-zinc-700 text-white p-1.5 rounded-full"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-full aspect-square rounded-2xl border-2 border-dashed border-zinc-700 hover:border-yellow-400 text-zinc-400 hover:text-yellow-400 flex flex-col items-center justify-center gap-2"
+                  >
+                    <ImagePlus className="w-8 h-8" />
+                    <span className="text-xs font-bold">Click to upload a photo</span>
+                  </button>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-xs text-zinc-400 mb-1">Item Name</label>
+                <input
+                  value={newProductName}
+                  onChange={(e) => setNewProductName(e.target.value)}
+                  placeholder="e.g. Navy Polo Shirt"
+                  className="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-3 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-zinc-400 mb-1">Price (NGN)</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={newProductPrice}
+                  onChange={(e) => setNewProductPrice(e.target.value)}
+                  placeholder="8500"
+                  className="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-3 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-zinc-400 mb-1">Category</label>
+                <select
+                  value={newProductCategory}
+                  onChange={(e) => setNewProductCategory(e.target.value as CategoryId)}
+                  className="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-3 text-sm"
+                >
+                  <option value="">Choose a category…</option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>{cat.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs text-zinc-400 mb-1">Description (optional)</label>
+                <textarea
+                  value={newProductDescription}
+                  onChange={(e) => setNewProductDescription(e.target.value)}
+                  rows={3}
+                  placeholder="What makes this item worth ordering?"
+                  className="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-3 text-sm resize-none"
+                />
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => { setAddProductModalOpen(false); resetAddProductForm(); }}
+                  className="flex-1 border border-zinc-700 rounded-xl py-2.5 text-sm font-bold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmittingProduct}
+                  className="flex-1 bg-yellow-400 text-zinc-950 font-black rounded-xl py-2.5 text-sm disabled:opacity-60"
+                >
+                  {isSubmittingProduct ? 'Adding…' : 'Add'}
+                </button>
               </div>
             </form>
           </div>

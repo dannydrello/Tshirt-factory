@@ -1,9 +1,10 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { CATEGORIES, COUPONS, PRODUCTS } from '../data/mockData';
+import { CATEGORIES, COLORS, COUPONS, PRODUCTS } from '../data/mockData';
 import { isSupabaseConfigured, LOCAL_STORAGE_KEYS, supabase } from '../lib/supabase';
-import { calculateDesignPricing, generateOrderNumber, getTieredPlainShirtPrice } from '../lib/utils';
+import { calculateDesignPricing, generateOrderNumber, getTieredPlainShirtPrice, getShippingCostByState } from '../lib/utils';
 import {
   CartItem,
+  CategoryId,
   CategoryInfo,
   ColorOption,
   Coupon,
@@ -46,6 +47,7 @@ interface AppContextType {
   // Catalog & Products
   products: Product[];
   updateProductPrice: (productId: string, price: number, originalPrice?: number) => Promise<void>;
+  addProduct: (input: { name: string; price: number; categoryId: CategoryId; description: string; imageDataUrl: string }) => Promise<void>;
   categories: CategoryInfo[];
   selectedCategory: string;
   setSelectedCategory: (cat: string) => void;
@@ -111,17 +113,20 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentPage, setCurrentPage] = useState<ActivePage>('home');
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
-  const [products, setProducts] = useState<Product[]>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.PRODUCTS);
-    return saved ? JSON.parse(saved) : PRODUCTS;
-  });
+  const [products, setProducts] = useState<Product[]>(PRODUCTS);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Cart State
   const [cart, setCart] = useState<CartItem[]>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.CART);
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.CART);
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      localStorage.removeItem(LOCAL_STORAGE_KEYS.CART);
+      return [];
+    }
   });
 
   // Wishlist State
@@ -177,10 +182,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               country: 'Nigeria',
             },
             shippingMethod: 'home-delivery',
-            shippingCost: 2500,
+            shippingCost: getShippingCostByState('Lagos'),
             subtotal: 30000,
             discountAmount: 0,
-            grandTotal: 32500,
+            grandTotal: 30000 + getShippingCostByState('Lagos'),
             paymentMethod: 'paystack',
             paymentReference: 'pstk_ref_98412498',
             paymentStatus: 'Paid',
@@ -251,19 +256,76 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     supabase
       .from('products')
-      .select('id,price,original_price,is_active')
+      .select('id,category_id,name,slug,description,fabric_info,price,original_price,images,sizes,material,style,target_audience,customizable,is_featured,is_new,is_best_seller,rating,review_count,is_active')
       .then(({ data, error }) => {
         if (error) {
           console.error('Unable to load product prices', error);
           return;
         }
         if (data?.length) {
-          setProducts((current) => current
-            .filter((product) => data.find((row) => row.id === product.id)?.is_active !== false)
-            .map((product) => {
-              const row = data.find((candidate) => candidate.id === product.id);
-              return row ? { ...product, price: Number(row.price), originalPrice: row.original_price == null ? undefined : Number(row.original_price) } : product;
-            }));
+          setProducts((current) => {
+            const byId = new Map(current.map((product) => [product.id, product]));
+            for (const row of data) {
+              if (row.is_active === false) {
+                byId.delete(row.id);
+                continue;
+              }
+              const existing = byId.get(row.id);
+              if (existing) {
+                // Local mockData already has this product (colors, reviews, etc.) — only the
+                // fields the admin can actually change from Postgres get overwritten.
+                byId.set(row.id, {
+                  ...existing,
+                  price: Number(row.price),
+                  originalPrice: row.original_price == null ? undefined : Number(row.original_price),
+                });
+                continue;
+              }
+              // Admin-added product with no local mockData counterpart — hydrate it fully
+              // from the database row so it shows up for every visitor, not just the admin
+              // who created it in their own browser session.
+              const categoryInfo = CATEGORIES.find((cat) => cat.id === row.category_id);
+              byId.set(row.id, {
+                id: row.id,
+                name: row.name,
+                slug: row.slug,
+                price: Number(row.price),
+                originalPrice: row.original_price == null ? undefined : Number(row.original_price),
+                description: row.description || '',
+                fabricInfo: row.fabric_info || '',
+                category: row.category_id,
+                categoryName: categoryInfo?.name || row.category_id,
+                images: Array.isArray(row.images) ? row.images : [],
+                colors: [COLORS[0]],
+                sizes: Array.isArray(row.sizes) && row.sizes.length ? row.sizes : ['S', 'M', 'L', 'XL'],
+                material: row.material,
+                style: row.style,
+                targetAudience: row.target_audience,
+                isFeatured: row.is_featured ?? false,
+                isNew: row.is_new ?? false,
+                isBestSeller: row.is_best_seller ?? false,
+                rating: Number(row.rating) || 5,
+                reviewCount: row.review_count || 0,
+                customizable: row.customizable ?? false,
+                variants: [],
+              });
+            }
+            return Array.from(byId.values());
+          });
+          setCart((current) => current.map((item) => {
+            const row = data.find((candidate) => candidate.id === item.productId);
+            if (!row || row.is_active === false || item.isCustom) return item;
+            const currentProduct = item.product;
+            const latestProduct = {
+              ...currentProduct,
+              price: Number(row.price),
+              originalPrice: row.original_price == null ? undefined : Number(row.original_price),
+            };
+            const unitPrice = latestProduct.category === 'adult-plain'
+              ? getTieredPlainShirtPrice(item.quantity, latestProduct.price)
+              : latestProduct.price;
+            return { ...item, product: latestProduct, unitPrice, totalPrice: unitPrice * item.quantity };
+          }));
         }
       });
 
@@ -310,7 +372,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const getTieredUnitPrice = (product: Product, quantity: number) => {
     if (product.category === 'adult-plain') {
-      return getTieredPlainShirtPrice(quantity);
+      return getTieredPlainShirtPrice(quantity, product.price);
     }
     return product.price;
   };
@@ -490,7 +552,79 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .eq('id', productId);
     if (error) throw error;
     setProducts((current) => current.map((product) => product.id === productId ? { ...product, price, originalPrice } : product));
-    showToast('Product price updated.', 'success');
+    setCart((current) => current.map((item) => {
+      if (item.productId !== productId || item.isCustom) return item;
+      const updatedProduct = { ...item.product, price, originalPrice };
+      const unitPrice = getTieredUnitPrice(updatedProduct, item.quantity);
+      return { ...item, product: updatedProduct, unitPrice, totalPrice: unitPrice * item.quantity };
+    }));
+    showToast('Product price updated. Existing carts now use the new price.', 'success');
+  };
+
+  const addProduct = async (input: {
+    name: string;
+    price: number;
+    categoryId: CategoryId;
+    description: string;
+    imageDataUrl: string;
+  }) => {
+    if (!supabase || user?.role !== 'admin') throw new Error('Administrator access is required.');
+    const category = CATEGORIES.find((cat) => cat.id === input.categoryId);
+    if (!category) throw new Error('Choose a valid category.');
+
+    const targetAudience: 'Adult' | 'Children' = input.categoryId.startsWith('children') ? 'Children' : 'Adult';
+    const sizes = targetAudience === 'Children'
+      ? ['2-3 Yrs', '4-5 Yrs', '6-7 Yrs', '8-9 Yrs', '10-12 Yrs']
+      : ['S', 'M', 'L', 'XL', 'XXL'];
+    const slugBase = input.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'apparel-item';
+    const id = `${slugBase}-${Date.now()}`;
+
+    const newProduct: Product = {
+      id,
+      name: input.name,
+      slug: id,
+      price: input.price,
+      description: input.description,
+      fabricInfo: '100% Cotton',
+      category: input.categoryId,
+      categoryName: category.name,
+      images: [input.imageDataUrl],
+      colors: [COLORS[0]],
+      sizes,
+      material: 'Cotton',
+      style: 'Round Neck',
+      targetAudience,
+      isFeatured: false,
+      isNew: true,
+      rating: 5,
+      reviewCount: 0,
+      customizable: false,
+      variants: [],
+    };
+
+    const { error } = await supabase.from('products').insert({
+      id: newProduct.id,
+      category_id: newProduct.category,
+      name: newProduct.name,
+      slug: newProduct.slug,
+      description: newProduct.description,
+      fabric_info: newProduct.fabricInfo,
+      price: newProduct.price,
+      images: newProduct.images,
+      sizes: newProduct.sizes,
+      material: newProduct.material,
+      style: newProduct.style,
+      target_audience: newProduct.targetAudience,
+      customizable: newProduct.customizable,
+      is_featured: newProduct.isFeatured,
+      is_new: newProduct.isNew,
+      rating: newProduct.rating,
+      review_count: newProduct.reviewCount,
+    });
+    if (error) throw error;
+
+    setProducts((current) => [newProduct, ...current]);
+    showToast('Product added — now live across the site.', 'success');
   };
 
   const saveDesign = (design: CustomDesign) => {
@@ -553,7 +687,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     paymentReference?: string;
     bankReceiptUrl?: string;
   }): Order => {
-    const shippingCost = shippingMethod === 'pickup' ? 0 : 2500;
+    const shippingCost = shippingMethod === 'pickup' ? 0 : getShippingCostByState(shippingAddress.state);
     const orderNumber = generateOrderNumber();
     const grandTotal = cartTotal + shippingCost;
 
@@ -628,6 +762,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         openProductDetail,
         products,
         updateProductPrice,
+        addProduct,
         categories: CATEGORIES,
         selectedCategory,
         setSelectedCategory,
