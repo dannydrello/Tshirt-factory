@@ -747,7 +747,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         })),
       },
     });
-    if (error) throw error;
+    if (error) {
+      // supabase-js only gives a generic "non-2xx status code" message here — the actual
+      // reason (e.g. "One or more products are unavailable.") is in the response body.
+      const context = (error as { context?: Response }).context;
+      let detailedMessage: string | undefined;
+      if (context && typeof context.json === 'function') {
+        try {
+          const body = await context.clone().json();
+          detailedMessage = body?.error;
+        } catch {
+          // response body wasn't JSON — fall back to the generic SDK message below
+        }
+      }
+      throw new Error(detailedMessage || error.message);
+    }
     if (!data?.authorizationUrl) throw new Error(data?.error || 'Paystack checkout could not be started.');
     localStorage.setItem('tsf_pending_order_number', data.orderNumber);
     window.location.assign(data.authorizationUrl);
