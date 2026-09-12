@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { ShirtCanvas } from './ShirtCanvas';
+import { ShirtMockup, ShirtMockupHandle } from './ShirtMockup';
 import { COLORS, SAMPLE_CLIPARTS } from '../../data/mockData';
 import {
   ColorOption,
@@ -11,6 +12,7 @@ import {
   SizeQuantityBreakdown,
 } from '../../types';
 import { calculateDesignPricing, formatNaira, generateId } from '../../lib/utils';
+import { rasterizeDesignElements } from '../../lib/designRaster';
 import {
   Type,
   Image as ImageIcon,
@@ -34,6 +36,8 @@ import {
   ArrowDown,
   ChevronRight,
   Maximize2,
+  Camera,
+  PenSquare,
 } from 'lucide-react';
 
 export const TShirtDesigner: React.FC = () => {
@@ -60,9 +64,11 @@ export const TShirtDesigner: React.FC = () => {
   );
 
   // Step 5 & 6: Sizes & Quantities Breakdown
+  // Nothing pre-selected — the live price panel should stay at ₦0 until the customer
+  // actually chooses quantities, not suggest a 30-piece bulk order nobody asked for.
   const defaultQuantities: SizeQuantityBreakdown = category === 'Adult'
-    ? { S: 5, M: 10, L: 10, XL: 5 }
-    : { '4-5 Yrs': 5, '6-7 Yrs': 10, '8-9 Yrs': 5 };
+    ? { S: 0, M: 0, L: 0, XL: 0 }
+    : { '4-5 Yrs': 0, '6-7 Yrs': 0, '8-9 Yrs': 0 };
 
   const [quantities, setQuantities] = useState<SizeQuantityBreakdown>(
     activeDesignForCustomizer?.quantities || defaultQuantities
@@ -99,11 +105,25 @@ export const TShirtDesigner: React.FC = () => {
   const currentElements = viewsDesign[activeView].elements;
   const selectedElement = currentElements.find((e) => e.id === selectedElementId);
 
+  // Photo-realistic preview: view mode toggle + the rasterized composite that feeds it.
+  const [previewMode, setPreviewMode] = useState<'edit' | 'preview'>('edit');
+  const [mockupDataUrl, setMockupDataUrl] = useState<string | null>(null);
+  const mockupRef = useRef<ShirtMockupHandle>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    rasterizeDesignElements(currentElements).then((url) => {
+      if (!cancelled) setMockupDataUrl(url);
+    });
+    return () => { cancelled = true; };
+  }, [currentElements]);
+
   // Total Quantity Calculation
   const totalQuantity: number = (Object.values(quantities) as number[]).reduce((sum: number, q: number) => sum + (Number(q) || 0), 0);
 
-  // Count views with elements
-  const activeViewsCount: number = (Object.values(viewsDesign) as Array<{ elements: DesignElement[] }>).filter((v) => v.elements.length > 0).length || 1;
+  // Count views with elements — 0 if nothing has been designed yet, so no print cost
+  // is charged before the customer has actually placed anything on the shirt.
+  const activeViewsCount: number = (Object.values(viewsDesign) as Array<{ elements: DesignElement[] }>).filter((v) => v.elements.length > 0).length;
 
   // Live Price Calculation
   const priceInfo = calculateDesignPricing({
@@ -246,6 +266,7 @@ export const TShirtDesigner: React.FC = () => {
       unitPrice: priceInfo.discountedUnitPrice,
       totalPrice: priceInfo.totalPrice,
       createdAt: new Date().toISOString(),
+      previewUrl: mockupRef.current?.exportImage() ?? undefined,
     };
     saveDesign(design);
   };
@@ -273,6 +294,7 @@ export const TShirtDesigner: React.FC = () => {
       unitPrice: priceInfo.discountedUnitPrice,
       totalPrice: priceInfo.totalPrice,
       createdAt: new Date().toISOString(),
+      previewUrl: mockupRef.current?.exportImage() ?? undefined,
     };
 
     addToCart({
@@ -733,17 +755,54 @@ export const TShirtDesigner: React.FC = () => {
               ))}
             </div>
 
+            {/* Edit / Photo Preview Toggle */}
+            <div className="grid grid-cols-2 gap-1 bg-zinc-950 p-1 rounded-2xl border border-zinc-800 text-[11px] font-bold">
+              <button
+                onClick={() => setPreviewMode('edit')}
+                className={`py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all ${
+                  previewMode === 'edit' ? 'bg-yellow-400 text-zinc-950 font-black' : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                <PenSquare className="w-3.5 h-3.5" />
+                <span>Flat Editor</span>
+              </button>
+              <button
+                onClick={() => setPreviewMode('preview')}
+                className={`py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all ${
+                  previewMode === 'preview' ? 'bg-yellow-400 text-zinc-950 font-black' : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>Photo Preview</span>
+              </button>
+            </div>
+
             {/* Canvas Component */}
-            <ShirtCanvas
-              color={selectedColor}
-              view={activeView}
-              elements={currentElements}
-              selectedElementId={selectedElementId}
-              onSelectElement={setSelectedElementId}
-              onUpdateElement={updateElement}
-              onDeleteElement={deleteElement}
-              styleName={style}
-            />
+            {previewMode === 'edit' ? (
+              <ShirtCanvas
+                color={selectedColor}
+                view={activeView}
+                elements={currentElements}
+                selectedElementId={selectedElementId}
+                onSelectElement={setSelectedElementId}
+                onUpdateElement={updateElement}
+                onDeleteElement={deleteElement}
+                styleName={style}
+              />
+            ) : (
+              <ShirtMockup
+                ref={mockupRef}
+                designDataUrl={mockupDataUrl}
+                colorId={selectedColor.id}
+                fallbackHex={selectedColor.hex}
+                view={activeView}
+                elements={currentElements}
+                selectedElementId={selectedElementId}
+                onSelectElement={setSelectedElementId}
+                onUpdateElement={updateElement}
+                onDeleteElement={deleteElement}
+              />
+            )}
 
             {/* Selected Element Quick Action Toolbar */}
             {selectedElement && (
