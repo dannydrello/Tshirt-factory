@@ -2,12 +2,11 @@ import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { ProductCard } from '../home/FeaturedProducts';
 import { Product } from '../../types';
-import { CATEGORIES } from '../../data/mockData';
 import { SlidersHorizontal, ArrowUpDown } from 'lucide-react';
 import { formatNaira } from '../../lib/utils';
 
 export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = ({ onQuickView }) => {
-  const { products, selectedCategory, setSelectedCategory, searchQuery, setSearchQuery } = useApp();
+  const { products, categories, selectedCategory, setSelectedCategory, searchQuery, setSearchQuery } = useApp();
 
   const [priceRange, setPriceRange] = useState<number>(20000);
   const [selectedStyles, setSelectedStyles] = useState<string[]>([]);
@@ -118,7 +117,7 @@ export const ShopPage: React.FC<{ onQuickView: (product: Product) => void }> = (
           >
             All Products
           </button>
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}

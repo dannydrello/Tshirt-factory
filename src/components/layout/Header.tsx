@@ -14,7 +14,6 @@ import {
   LogOut,
   Sliders
 } from 'lucide-react';
-import { CATEGORIES } from '../../data/mockData';
 
 const logo = new URL('../../../logo.png', import.meta.url).href;
 
@@ -27,6 +26,7 @@ export const Header: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) => 
     user,
     logout,
     toggleAdminMode,
+    categories,
     setSelectedCategory,
     searchQuery,
     setSearchQuery,
@@ -98,7 +98,7 @@ export const Header: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) => 
                 <div className="px-3 py-1.5 text-xs uppercase tracking-wider font-bold text-zinc-500">
                   Apparel Categories
                 </div>
-                {CATEGORIES.map((cat) => (
+                {categories.map((cat) => (
                   <button
                     key={cat.id}
                     onClick={() => handleCategoryClick(cat.id)}
@@ -363,7 +363,7 @@ export const Header: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) => 
           <div className="pt-2 border-t border-zinc-800">
             <p className="text-xs uppercase tracking-wider font-bold text-zinc-500 mb-2">Categories</p>
             <div className="grid grid-cols-2 gap-2">
-              {CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <button
                   key={cat.id}
                   onClick={() => handleCategoryClick(cat.id)}
