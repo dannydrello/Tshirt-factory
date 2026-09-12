@@ -50,7 +50,7 @@ export const TShirtDesigner: React.FC = () => {
 
   // Step 2: Material
   const [material, setMaterial] = useState<'Cotton' | 'Polyester' | 'Dry Fit' | 'Premium Cotton'>(
-    activeDesignForCustomizer?.material || 'Premium Cotton'
+    activeDesignForCustomizer?.material || 'Cotton'
   );
 
   // Step 3: Style
@@ -235,19 +235,6 @@ export const TShirtDesigner: React.FC = () => {
     });
   };
 
-  // Position Preset helper
-  const applyPositionPreset = (preset: 'top' | 'middle' | 'bottom' | 'leftChest' | 'rightChest' | 'fullFront') => {
-    if (!selectedElementId) return;
-    let updates: Partial<DesignElement> = {};
-    if (preset === 'top') updates = { x: 30, y: 15 };
-    if (preset === 'middle') updates = { x: 30, y: 35 };
-    if (preset === 'bottom') updates = { x: 30, y: 55 };
-    if (preset === 'leftChest') updates = { x: 50, y: 20, width: 80, height: 80 };
-    if (preset === 'rightChest') updates = { x: 20, y: 20, width: 80, height: 80 };
-    if (preset === 'fullFront') updates = { x: 20, y: 15, width: 220, height: 220 };
-    updateElement(selectedElementId, updates);
-  };
-
   const handleSaveDraft = () => {
     const design: CustomDesign = {
       id: activeDesignForCustomizer?.id || `design_${Date.now()}`,
@@ -428,8 +415,8 @@ export const TShirtDesigner: React.FC = () => {
                   <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
                     Step 2: Fabric Material
                   </label>
-                  <div className="grid grid-cols-2 gap-2 text-xs font-bold">
-                    {(['Premium Cotton', 'Cotton', 'Dry Fit', 'Polyester'] as const).map((m) => (
+                  <div className="grid grid-cols-1 gap-2 text-xs font-bold">
+                    {(['Cotton'] as const).map((m) => (
                       <button
                         key={m}
                         onClick={() => setMaterial(m)}
@@ -440,9 +427,7 @@ export const TShirtDesigner: React.FC = () => {
                         }`}
                       >
                         <p>{m}</p>
-                        <p className="text-[10px] opacity-80 font-normal">
-                          {m === 'Premium Cotton' ? '220 GSM Combed' : 'Standard 180 GSM'}
-                        </p>
+                        <p className="text-[10px] opacity-80 font-normal">220 GSM Combed</p>
                       </button>
                     ))}
                   </div>
@@ -735,8 +720,8 @@ export const TShirtDesigner: React.FC = () => {
           {/* CENTER COLUMN: Live Interactive Vector Canvas View */}
           <div className="xl:col-span-5 bg-zinc-900 border border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-6 space-y-4 shadow-2xl xl:sticky xl:top-32">
             {/* View Switcher Controls */}
-            <div className="grid grid-cols-4 gap-1 bg-zinc-950 p-1 sm:p-1.5 rounded-2xl border border-zinc-800 text-[10px] sm:text-xs font-bold">
-              {(['front', 'back', 'leftSleeve', 'rightSleeve'] as ShirtView[]).map((v) => (
+            <div className="grid grid-cols-2 gap-1 bg-zinc-950 p-1 sm:p-1.5 rounded-2xl border border-zinc-800 text-[10px] sm:text-xs font-bold">
+              {(['front', 'back'] as ShirtView[]).map((v) => (
                 <button
                   key={v}
                   onClick={() => {
@@ -749,8 +734,6 @@ export const TShirtDesigner: React.FC = () => {
                 >
                   {v === 'front' && 'Front'}
                   {v === 'back' && 'Back'}
-                  {v === 'leftSleeve' && 'L-Sleeve'}
-                  {v === 'rightSleeve' && 'R-Sleeve'}
                 </button>
               ))}
             </div>
@@ -829,32 +812,6 @@ export const TShirtDesigner: React.FC = () => {
               </div>
             )}
 
-            {/* Position Presets Bar */}
-            <div className="space-y-2">
-              <span className="text-[10px] font-extrabold uppercase text-zinc-500 tracking-wider">
-                Quick Placement Presets
-              </span>
-              <div className="grid grid-cols-3 gap-2 text-[11px] font-bold">
-                <button
-                  onClick={() => applyPositionPreset('leftChest')}
-                  className="bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 py-1.5 rounded-lg text-zinc-300"
-                >
-                  Left Chest
-                </button>
-                <button
-                  onClick={() => applyPositionPreset('rightChest')}
-                  className="bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 py-1.5 rounded-lg text-zinc-300"
-                >
-                  Right Chest
-                </button>
-                <button
-                  onClick={() => applyPositionPreset('fullFront')}
-                  className="bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 py-1.5 rounded-lg text-yellow-400"
-                >
-                  Full Print
-                </button>
-              </div>
-            </div>
           </div>
 
           {/* RIGHT COLUMN: Printing Technique & Live Price Calculator */}
@@ -870,7 +827,7 @@ export const TShirtDesigner: React.FC = () => {
                 Printing Technique
               </label>
               <div className="space-y-2 text-xs">
-                {(['DTF', 'Screen Printing', 'Heat Transfer', 'Embroidery'] as PrintMethod[]).map((pm) => (
+                {(['DTF', 'Embroidery'] as PrintMethod[]).map((pm) => (
                   <button
                     key={pm}
                     onClick={() => setPrintMethod(pm)}
@@ -882,7 +839,7 @@ export const TShirtDesigner: React.FC = () => {
                   >
                     <span>{pm}</span>
                     <span className="text-[10px] opacity-80">
-                      {pm === 'DTF' ? 'Full Color HD' : pm === 'Embroidery' ? '3D Thread' : 'Batch Print'}
+                      {pm === 'DTF' ? 'Full Color HD' : '3D Thread'}
                     </span>
                   </button>
                 ))}

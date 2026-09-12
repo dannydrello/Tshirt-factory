@@ -32,8 +32,12 @@ export function getShippingCostByState(state?: string): number {
 /**
  * Base pricing matrix for materials and styles
  */
+// Cotton is the Design Studio's only fabric option and is 220 GSM combed — priced at
+// what "Premium Cotton" used to cost, since that's the spec it now represents. The other
+// entries stay so older saved drafts/orders that recorded a different material still
+// price correctly.
 export const MATERIAL_BASE_PRICES: Record<string, number> = {
-  Cotton: 6500,
+  Cotton: 8500,
   Polyester: 5800,
   'Dry Fit': 7200,
   'Premium Cotton': 8500,
