@@ -1,12 +1,7 @@
-export type CategoryId = 
-  | 'adult-plain'
-  | 'children-plain'
-  | 'adult-branded'
-  | 'children-branded'
-  | 'crop-tops'
-  | 'school-uniforms'
-  | 'plain-caps'
-  | 'custom-printing';
+// Was a closed union of the original seed categories; admins can now create new
+// categories at runtime, so this is just a plain string (kept as a named alias since
+// it's used throughout to mean "a category id" rather than any arbitrary string).
+export type CategoryId = string;
 
 export interface ColorOption {
   id: string;
@@ -139,7 +134,7 @@ export interface ShippingAddress {
   country: string;
 }
 
-export type ShippingMethodType = 'home-delivery' | 'pickup';
+export type ShippingMethodType = 'home-delivery' | 'pickup-lagos' | 'pickup-enugu';
 
 export interface OrderItem {
   id: string;

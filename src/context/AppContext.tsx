@@ -47,7 +47,10 @@ interface AppContextType {
   // Catalog & Products
   products: Product[];
   updateProductPrice: (productId: string, price: number, originalPrice?: number) => Promise<void>;
-  addProduct: (input: { name: string; price: number; categoryId: CategoryId; description: string; imageDataUrl: string }) => Promise<void>;
+  addProduct: (input: { name: string; price: number; categoryId: CategoryId; description: string; imageDataUrl: string; sizes: string[] }) => Promise<void>;
+  deleteProduct: (productId: string) => Promise<void>;
+  addCategory: (input: { name: string; description: string; imageDataUrl: string }) => Promise<void>;
+  deleteCategory: (categoryId: string) => Promise<void>;
   categories: CategoryInfo[];
   selectedCategory: string;
   setSelectedCategory: (cat: string) => void;
@@ -114,6 +117,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [currentPage, setCurrentPage] = useState<ActivePage>('home');
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  const [categories, setCategories] = useState<CategoryInfo[]>(CATEGORIES);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -326,6 +330,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               : latestProduct.price;
             return { ...item, product: latestProduct, unitPrice, totalPrice: unitPrice * item.quantity };
           }));
+        }
+      });
+
+    supabase
+      .from('categories')
+      .select('id,name,description,image_url,is_active')
+      .then(({ data, error }) => {
+        if (error) {
+          console.error('Unable to load categories', error);
+          return;
+        }
+        if (data?.length) {
+          setCategories((current: CategoryInfo[]) => {
+            const byId = new Map<string, CategoryInfo>(current.map((cat) => [cat.id, cat]));
+            for (const row of data) {
+              if (row.is_active === false) {
+                byId.delete(row.id);
+                continue;
+              }
+              const existing = byId.get(row.id);
+              byId.set(row.id, {
+                id: row.id,
+                name: row.name,
+                description: row.description || existing?.description || '',
+                image: row.image_url || existing?.image || '',
+                itemCount: existing?.itemCount ?? 0,
+              });
+            }
+            return Array.from(byId.values());
+          });
         }
       });
 
@@ -567,15 +601,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     categoryId: CategoryId;
     description: string;
     imageDataUrl: string;
+    sizes: string[];
   }) => {
     if (!supabase || user?.role !== 'admin') throw new Error('Administrator access is required.');
-    const category = CATEGORIES.find((cat) => cat.id === input.categoryId);
+    const category = categories.find((cat) => cat.id === input.categoryId);
     if (!category) throw new Error('Choose a valid category.');
 
     const targetAudience: 'Adult' | 'Children' = input.categoryId.startsWith('children') ? 'Children' : 'Adult';
-    const sizes = targetAudience === 'Children'
-      ? ['2-3 Yrs', '4-5 Yrs', '6-7 Yrs', '8-9 Yrs', '10-12 Yrs']
-      : ['S', 'M', 'L', 'XL', 'XXL'];
+    const sizes = input.sizes.filter((s) => s.trim().length > 0);
+    if (!sizes.length) throw new Error('Add at least one size.');
     const slugBase = input.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'apparel-item';
     const id = `${slugBase}-${Date.now()}`;
 
@@ -624,7 +658,70 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (error) throw error;
 
     setProducts((current) => [newProduct, ...current]);
+    setCategories((current) =>
+      current.map((cat) => (cat.id === category.id ? { ...cat, itemCount: cat.itemCount + 1 } : cat))
+    );
     showToast('Product added — now live across the site.', 'success');
+  };
+
+  const deleteProduct = async (productId: string) => {
+    if (!supabase || user?.role !== 'admin') throw new Error('Administrator access is required.');
+    const target = products.find((p) => p.id === productId);
+    const { error } = await supabase
+      .from('products')
+      .update({ is_active: false, updated_at: new Date().toISOString() })
+      .eq('id', productId);
+    if (error) throw error;
+    setProducts((current) => current.filter((p) => p.id !== productId));
+    if (target) {
+      setCategories((current) =>
+        current.map((cat) => (cat.id === target.category ? { ...cat, itemCount: Math.max(0, cat.itemCount - 1) } : cat))
+      );
+    }
+    showToast('Product removed from the catalog.', 'success');
+  };
+
+  const addCategory = async (input: { name: string; description: string; imageDataUrl: string }) => {
+    if (!supabase || user?.role !== 'admin') throw new Error('Administrator access is required.');
+    const name = input.name.trim();
+    if (!name) throw new Error('Give this category a name.');
+    const slugBase = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'category';
+    const id = `${slugBase}-${Date.now()}`;
+
+    const newCategory: CategoryInfo = {
+      id,
+      name,
+      description: input.description,
+      image: input.imageDataUrl,
+      itemCount: 0,
+    };
+
+    const { error } = await supabase.from('categories').insert({
+      id: newCategory.id,
+      name: newCategory.name,
+      description: newCategory.description,
+      image_url: newCategory.image,
+    });
+    if (error) throw error;
+
+    setCategories((current) => [...current, newCategory]);
+    showToast('Category created — now live across the site.', 'success');
+  };
+
+  const deleteCategory = async (categoryId: string) => {
+    if (!supabase || user?.role !== 'admin') throw new Error('Administrator access is required.');
+    const productsInCategory = products.filter((p) => p.category === categoryId).length;
+    if (productsInCategory > 0) {
+      throw new Error(`Delete or move the ${productsInCategory} product(s) in this category first.`);
+    }
+    const { error } = await supabase
+      .from('categories')
+      .update({ is_active: false })
+      .eq('id', categoryId);
+    if (error) throw error;
+    setCategories((current) => current.filter((cat) => cat.id !== categoryId));
+    if (selectedCategory === categoryId) setSelectedCategory('all');
+    showToast('Category deleted.', 'success');
   };
 
   const saveDesign = (design: CustomDesign) => {
@@ -687,7 +784,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     paymentReference?: string;
     bankReceiptUrl?: string;
   }): Order => {
-    const shippingCost = shippingMethod === 'pickup' ? 0 : getShippingCostByState(shippingAddress.state);
+    const shippingCost = shippingMethod !== 'home-delivery' ? 0 : getShippingCostByState(shippingAddress.state);
     const orderNumber = generateOrderNumber();
     const grandTotal = cartTotal + shippingCost;
 
@@ -777,7 +874,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         products,
         updateProductPrice,
         addProduct,
-        categories: CATEGORIES,
+        deleteProduct,
+        addCategory,
+        deleteCategory,
+        categories,
         selectedCategory,
         setSelectedCategory,
         searchQuery,

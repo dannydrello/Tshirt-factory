@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { ShippingAddress, ShippingMethodType, PaymentMethod } from '../../types';
-import { formatNaira } from '../../lib/utils';
+import { formatNaira, getShippingCostByState } from '../../lib/utils';
 import { Lock, ShieldCheck, Truck, Building2, Upload, CreditCard, Check, Banknote } from 'lucide-react';
 
 export const CheckoutPage: React.FC = () => {
   const { cart, cartTotal, startPaystackCheckout, user, showToast } = useApp();
 
   const [address, setAddress] = useState<ShippingAddress>({
-    fullName: user?.fullName || 'Babatunde Adeleke',
-    email: user?.email || 'customer@tshirtfactory.ng',
-    phone: user?.phone || '+234 803 123 4567',
-    streetAddress: user?.savedAddresses[0]?.streetAddress || '14 Admiralty Way, Lekki Phase 1',
-    city: user?.savedAddresses[0]?.city || 'Lekki',
+    fullName: user?.fullName || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    streetAddress: user?.savedAddresses[0]?.streetAddress || '',
+    city: user?.savedAddresses[0]?.city || '',
     state: user?.savedAddresses[0]?.state || 'Lagos',
     country: 'Nigeria',
   });
@@ -24,7 +24,7 @@ export const CheckoutPage: React.FC = () => {
   const [bankReceipt, setBankReceipt] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const shippingCost = shippingMethod === 'pickup' ? 0 : 2500;
+  const shippingCost = shippingMethod !== 'home-delivery' ? 0 : getShippingCostByState(address.state);
   const grandTotal = cartTotal + shippingCost;
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
@@ -142,7 +142,41 @@ export const CheckoutPage: React.FC = () => {
                 2. Shipping Method
               </h3>
 
-              <div className="grid grid-cols-2 gap-4 text-xs font-bold">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => setShippingMethod('pickup-enugu')}
+                  className={`p-4 rounded-2xl border text-left space-y-1 transition-all ${
+                    shippingMethod === 'pickup-enugu'
+                      ? 'bg-yellow-400 text-zinc-950 border-yellow-400 shadow-lg'
+                      : 'bg-zinc-950 border-zinc-800 text-zinc-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <Building2 className="w-5 h-5" />
+                    <span>FREE</span>
+                  </div>
+                  <p className="font-extrabold text-sm">Pickup in Enugu</p>
+                  <p className="text-[11px] opacity-80 font-normal">Pickup details provided after order confirmation</p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShippingMethod('pickup-lagos')}
+                  className={`p-4 rounded-2xl border text-left space-y-1 transition-all ${
+                    shippingMethod === 'pickup-lagos'
+                      ? 'bg-yellow-400 text-zinc-950 border-yellow-400 shadow-lg'
+                      : 'bg-zinc-950 border-zinc-800 text-zinc-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <Building2 className="w-5 h-5" />
+                    <span>FREE</span>
+                  </div>
+                  <p className="font-extrabold text-sm">Pickup in Lagos</p>
+                  <p className="text-[11px] opacity-80 font-normal">Pickup details provided after order confirmation</p>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => setShippingMethod('home-delivery')}
@@ -154,27 +188,10 @@ export const CheckoutPage: React.FC = () => {
                 >
                   <div className="flex items-center justify-between">
                     <Truck className="w-5 h-5" />
-                    <span>{formatNaira(2500)}</span>
+                    <span>{formatNaira(getShippingCostByState(address.state))}</span>
                   </div>
-                  <p className="font-extrabold text-sm">Doorstep Home Delivery</p>
+                  <p className="font-extrabold text-sm">Doorstep Delivery</p>
                   <p className="text-[11px] opacity-80 font-normal">2 - 4 Business Days Dispatch</p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShippingMethod('pickup')}
-                  className={`p-4 rounded-2xl border text-left space-y-1 transition-all ${
-                    shippingMethod === 'pickup'
-                      ? 'bg-yellow-400 text-zinc-950 border-yellow-400 shadow-lg'
-                      : 'bg-zinc-950 border-zinc-800 text-zinc-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <Building2 className="w-5 h-5" />
-                    <span>FREE</span>
-                  </div>
-                  <p className="font-extrabold text-sm">Showroom Pickup (Lagos)</p>
-                  <p className="text-[11px] opacity-80 font-normal">Plot 12 Commercial Ave, Yaba</p>
                 </button>
               </div>
             </div>
@@ -318,7 +335,7 @@ export const CheckoutPage: React.FC = () => {
                 <span className="font-bold text-white">{formatNaira(cartTotal)}</span>
               </div>
               <div className="flex justify-between">
-                <span>Shipping ({shippingMethod === 'pickup' ? 'Pickup' : 'Delivery'}):</span>
+                <span>Shipping ({shippingMethod === 'home-delivery' ? 'Delivery' : shippingMethod === 'pickup-enugu' ? 'Pickup, Enugu' : 'Pickup, Lagos'}):</span>
                 <span className="font-bold text-white">{formatNaira(shippingCost)}</span>
               </div>
               <div className="border-t border-zinc-800 pt-3 flex justify-between font-black text-white text-lg">

@@ -5,6 +5,14 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
 });
 
+const getShippingCostByState = (state?: string): number => {
+  if (!state) return 5000;
+  const s = state.trim().toLowerCase();
+  if (s === 'enugu' || s === 'lagos' || s === 'anambra') return 3000;
+  if (s === 'abuja' || s === 'fct' || s === 'abuja (fct)') return 4000;
+  return 5000;
+};
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
@@ -13,12 +21,12 @@ Deno.serve(async (req) => {
     const address = body.shippingAddress ?? {};
     if (!address.email || !address.fullName || !address.phone || !address.streetAddress) return json({ error: 'Complete the delivery details.' }, 400);
     if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 100) return json({ error: 'Invalid cart.' }, 400);
-    if (!['home-delivery', 'pickup'].includes(body.shippingMethod)) return json({ error: 'Invalid shipping method.' }, 400);
+    if (!['home-delivery', 'pickup-lagos', 'pickup-enugu'].includes(body.shippingMethod)) return json({ error: 'Invalid shipping method.' }, 400);
 
     const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
     const ids = [...new Set(body.items.map((item: Record<string, unknown>) => item.productId).filter(Boolean))];
     if (ids.length !== body.items.length) return json({ error: 'Custom designs require a catalog product before online payment.' }, 400);
-    const { data: products, error: productError } = await supabase.from('products').select('id,name,price,is_active').in('id', ids);
+    const { data: products, error: productError } = await supabase.from('products').select('id,name,price,category_id,is_active').in('id', ids);
     if (productError || !products || products.length !== ids.length) return json({ error: 'One or more products are unavailable.' }, 400);
 
     let subtotal = 0;
@@ -26,13 +34,32 @@ Deno.serve(async (req) => {
       const product = products.find((row) => row.id === item.productId);
       const quantity = Number(item.quantity);
       if (!product?.is_active || !Number.isInteger(quantity) || quantity < 1 || quantity > 1000) throw new Error('Invalid product quantity.');
-      const unitPrice = Number(product.price);
+      const unitPrice = product.category_id === 'adult-plain'
+        ? quantity >= 10 ? 3800 : quantity >= 6 ? 4500 : quantity >= 3 ? 5000 : Number(product.price)
+        : Number(product.price);
       subtotal += unitPrice * quantity;
       return { product, quantity, unitPrice, selectedColor: item.selectedColor, selectedSize: item.selectedSize };
     });
 
-    const shippingCost = body.shippingMethod === 'pickup' ? 0 : 2500;
-    const grandTotal = subtotal + shippingCost;
+    let discountAmount = 0;
+    let couponCode: string | null = null;
+    if (body.couponCode) {
+      const normalizedCode = String(body.couponCode).trim().toUpperCase();
+      const { data: coupon } = await supabase.from('coupons')
+        .select('code,discount_type,discount_value,min_spend,is_active,expires_at')
+        .eq('code', normalizedCode).maybeSingle();
+      const isExpired = coupon?.expires_at && new Date(coupon.expires_at).getTime() <= Date.now();
+      if (!coupon?.is_active || isExpired || (coupon.min_spend != null && subtotal < Number(coupon.min_spend))) {
+        return json({ error: 'The selected coupon is invalid or no longer qualifies.' }, 400);
+      }
+      couponCode = coupon.code;
+      discountAmount = coupon.discount_type === 'percentage'
+        ? Math.round(subtotal * Number(coupon.discount_value) / 100)
+        : Number(coupon.discount_value);
+    }
+    discountAmount = Math.min(subtotal, discountAmount);
+    const shippingCost = body.shippingMethod !== 'home-delivery' ? 0 : getShippingCostByState(address.state);
+    const grandTotal = subtotal - discountAmount + shippingCost;
     const reference = `TSF-${crypto.randomUUID()}`;
     const orderNumber = `TSF-${Date.now().toString().slice(-8)}-${crypto.randomUUID().slice(0, 4).toUpperCase()}`;
     const authorization = req.headers.get('Authorization')?.replace('Bearer ', '');
@@ -41,7 +68,7 @@ Deno.serve(async (req) => {
       order_number: orderNumber, user_id: user?.id ?? null, shipping_address: address,
       customer_email: String(address.email).trim().toLowerCase(), customer_name: address.fullName,
       customer_phone: address.phone, shipping_method: body.shippingMethod, shipping_cost: shippingCost,
-      subtotal, discount_amount: 0, grand_total: grandTotal, payment_method: 'paystack',
+      subtotal, discount_amount: discountAmount, coupon_code: couponCode, grand_total: grandTotal, payment_method: 'paystack',
       payment_reference: reference, payment_status: 'Pending', status: 'Pending Payment',
       estimated_delivery_date: new Date(Date.now() + 4 * 86400000).toISOString(),
     }).select('id').single();
@@ -67,4 +94,3 @@ Deno.serve(async (req) => {
     return json({ error: error instanceof Error ? error.message : 'Checkout failed.' }, 500);
   }
 });
-
