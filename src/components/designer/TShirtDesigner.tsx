@@ -67,7 +67,7 @@ export const TShirtDesigner: React.FC = () => {
   // Nothing pre-selected — the live price panel should stay at ₦0 until the customer
   // actually chooses quantities, not suggest a 30-piece bulk order nobody asked for.
   const defaultQuantities: SizeQuantityBreakdown = category === 'Adult'
-    ? { S: 0, M: 0, L: 0, XL: 0 }
+    ? { M: 0, L: 0, XL: 0 }
     : { '4-5 Yrs': 0, '6-7 Yrs': 0, '8-9 Yrs': 0 };
 
   const [quantities, setQuantities] = useState<SizeQuantityBreakdown>(

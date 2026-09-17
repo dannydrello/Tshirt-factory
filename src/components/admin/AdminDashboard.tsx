@@ -1,5 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { supabase } from '../../lib/supabase';
 import { formatNaira } from '../../lib/utils';
 import { CategoryId, Order, OrderStatus, Product } from '../../types';
 import {
@@ -41,7 +42,7 @@ const resizeImageToDataUrl = (file: File, maxDimension = 1000): Promise<string> 
   });
 };
 
-const DEFAULT_ADULT_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+const DEFAULT_ADULT_SIZES = ['M', 'L', 'XL', 'XXL'];
 const DEFAULT_CHILDREN_SIZES = ['2-3 Yrs', '4-5 Yrs', '6-7 Yrs', '8-9 Yrs', '10-12 Yrs'];
 
 type PendingDeletion = { type: 'product'; id: string; name: string } | { type: 'category'; id: string; name: string };
@@ -57,10 +58,25 @@ export const AdminDashboard: React.FC = () => {
     categories,
     addCategory,
     deleteCategory,
+    user,
     showToast,
   } = useApp();
 
   const [adminTab, setAdminTab] = useState<'analytics' | 'orders' | 'products' | 'categories'>('analytics');
+
+  // Real registered-account count — null while loading/unavailable, rendered as "—" rather
+  // than a fake placeholder number.
+  const [customerCount, setCustomerCount] = useState<number | null>(null);
+  useEffect(() => {
+    if (!supabase || user?.role !== 'admin') return;
+    supabase
+      .from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .then(({ count, error }) => {
+        if (error) return console.error('Unable to load customer count', error);
+        setCustomerCount(count ?? 0);
+      });
+  }, [user?.role]);
 
   // New product form modal state
   const [addProductModalOpen, setAddProductModalOpen] = useState(false);
@@ -287,26 +303,26 @@ export const AdminDashboard: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-3xl space-y-2">
                 <span className="text-xs font-bold text-zinc-400 uppercase">Gross Sales Revenue</span>
-                <p className="text-3xl font-black text-yellow-400">{formatNaira(totalRevenue || 1850000)}</p>
-                <p className="text-[11px] text-emerald-400 font-semibold">+18.4% from last month</p>
+                <p className="text-3xl font-black text-yellow-400">{formatNaira(totalRevenue)}</p>
+                <p className="text-[11px] text-zinc-400">From {orders.length} order{orders.length === 1 ? '' : 's'}</p>
               </div>
 
               <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-3xl space-y-2">
-                <span className="text-xs font-bold text-zinc-400 uppercase">Total Print Orders</span>
-                <p className="text-3xl font-black text-white">{orders.length + 42}</p>
-                <p className="text-[11px] text-zinc-400">DTF & Screen printing jobs</p>
+                <span className="text-xs font-bold text-zinc-400 uppercase">Total Orders</span>
+                <p className="text-3xl font-black text-white">{orders.length}</p>
+                <p className="text-[11px] text-zinc-400">DTF & Embroidery print jobs</p>
               </div>
 
               <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-3xl space-y-2">
                 <span className="text-xs font-bold text-zinc-400 uppercase">Catalog Apparel Blanks</span>
                 <p className="text-3xl font-black text-white">{products.length}</p>
-                <p className="text-[11px] text-zinc-400">220 GSM Cotton & Dry-Fit</p>
+                <p className="text-[11px] text-zinc-400">Live products across all categories</p>
               </div>
 
               <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-3xl space-y-2">
                 <span className="text-xs font-bold text-zinc-400 uppercase">Registered Customers</span>
-                <p className="text-3xl font-black text-white">1,280</p>
-                <p className="text-[11px] text-zinc-400">Brands & Corporate Clients</p>
+                <p className="text-3xl font-black text-white">{customerCount === null ? '—' : customerCount.toLocaleString()}</p>
+                <p className="text-[11px] text-zinc-400">Accounts in profiles table</p>
               </div>
             </div>
           </div>

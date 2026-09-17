@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { ColorOption, DesignElement, ShirtView } from '../../types';
-import { Trash2 } from 'lucide-react';
+import { DesignElementLayer } from './DesignElementLayer';
 
 interface ShirtCanvasProps {
   color: ColorOption;
@@ -24,8 +24,6 @@ export const ShirtCanvas: React.FC<ShirtCanvasProps> = ({
   styleName,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [canvasWidth, setCanvasWidth] = useState(400);
 
   useEffect(() => {
@@ -56,43 +54,10 @@ export const ShirtCanvas: React.FC<ShirtCanvasProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedElementId, onDeleteElement]);
 
-  const handlePointerDown = (e: React.PointerEvent, el: DesignElement) => {
-    e.stopPropagation();
-    if (el.isLocked || el.isHidden) return;
-    onSelectElement(el.id);
-    setDraggingId(el.id);
-    e.currentTarget.setPointerCapture(e.pointerId);
-
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    setDragOffset({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
-  };
-
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (!draggingId || !containerRef.current) return;
-    const containerRect = containerRef.current.getBoundingClientRect();
-
-    let newX = ((e.clientX - containerRect.left - dragOffset.x) / containerRect.width) * 100;
-    let newY = ((e.clientY - containerRect.top - dragOffset.y) / containerRect.height) * 100;
-
-    // Bounds check
-    newX = Math.max(5, Math.min(80, newX));
-    newY = Math.max(5, Math.min(80, newY));
-
-    onUpdateElement(draggingId, { x: newX, y: newY });
-  };
-
-  const handlePointerUp = () => {
-    setDraggingId(null);
-  };
-
   const isSleeveView = view === 'leftSleeve' || view === 'rightSleeve';
   const isLongSleeve = styleName === 'Long Sleeve';
   const isTank = styleName === 'Tank Top';
   const isCrop = styleName === 'Crop Top';
-  const scale = canvasWidth / 400;
 
   const bodyPath = isTank
     ? `M 145 48 C 175 68 225 68 255 48 L 286 92 L 270 130 L 270 ${isCrop ? 285 : 365} L 130 ${isCrop ? 285 : 365} L 130 130 L 114 92 Z`
@@ -103,10 +68,6 @@ export const ShirtCanvas: React.FC<ShirtCanvasProps> = ({
   return (
     <div
       ref={containerRef}
-      onClick={() => onSelectElement(null)}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
       className="relative w-full aspect-square max-w-lg mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl flex items-center justify-center select-none touch-none"
     >
       {/* View Badge */}
@@ -183,73 +144,17 @@ export const ShirtCanvas: React.FC<ShirtCanvasProps> = ({
         </div>
       </div>
 
-      {/* Render Editable Design Elements Overlay */}
-      <div className="absolute inset-0 pointer-events-none">
-        {elements
-          .filter((el) => !el.isHidden)
-          .sort((a, b) => a.zIndex - b.zIndex)
-          .map((el) => {
-            const isSelected = selectedElementId === el.id;
-
-            return (
-              <div
-                key={el.id}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelectElement(el.id);
-                }}
-                onPointerDown={(e) => handlePointerDown(e, el)}
-                style={{
-                  left: `${el.x}%`,
-                  top: `${el.y}%`,
-                  width: `${el.width * scale}px`,
-                  height: `${el.height * scale}px`,
-                  transform: `rotate(${el.rotation}deg)`,
-                  opacity: el.opacity,
-                }}
-                className={`absolute pointer-events-auto cursor-move flex items-center justify-center transition-all ${
-                  isSelected ? 'outline-2 outline-dashed outline-yellow-400 bg-yellow-400/10' : ''
-                }`}
-              >
-                {/* Delete button badge when element is selected */}
-                {isSelected && onDeleteElement && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onDeleteElement(el.id);
-                    }}
-                    title="Delete Element"
-                    className="absolute -top-3 -right-3 z-30 w-6 h-6 bg-red-600 hover:bg-red-500 text-white rounded-full flex items-center justify-center shadow-lg border border-white/20 transition-all cursor-pointer"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </button>
-                )}
-
-                {el.type === 'text' ? (
-                  <span
-                    style={{
-                      fontFamily: el.fontFamily || 'sans-serif',
-                      fontSize: `${(el.fontSize || 20) * scale}px`,
-                      fontWeight: el.fontWeight || 'normal',
-                      fontStyle: el.fontStyle || 'normal',
-                      textDecoration: el.textDecoration || 'none',
-                      color: el.color || '#FFFFFF',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {el.content}
-                  </span>
-                ) : (
-                  <img
-                    src={el.content}
-                    alt=""
-                    className="w-full h-full object-contain pointer-events-none"
-                  />
-                )}
-              </div>
-            );
-          })}
-      </div>
+      {/* Render Editable Design Elements Overlay — reference (0-400) space fills the whole container. */}
+      <DesignElementLayer
+        elements={elements}
+        selectedElementId={selectedElementId}
+        onSelectElement={onSelectElement}
+        onUpdateElement={onUpdateElement}
+        onDeleteElement={onDeleteElement}
+        originX={0}
+        originY={0}
+        scale={canvasWidth / 400}
+      />
     </div>
   );
 };

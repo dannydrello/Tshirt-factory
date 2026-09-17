@@ -27,7 +27,7 @@ export const ProductDetailPage: React.FC = () => {
   const [quantity, setQuantity] = useState(1);
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
 
-  const unitPrice = product.category === 'adult-plain' ? getTieredPlainShirtPrice(quantity) : product.price;
+  const unitPrice = product.category === 'adult-plain' ? getTieredPlainShirtPrice(quantity, product.price) : product.price;
 
   // Reviews state
   const [productReviews, setProductReviews] = useState(() =>

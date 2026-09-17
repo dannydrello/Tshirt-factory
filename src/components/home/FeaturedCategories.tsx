@@ -6,8 +6,8 @@ import { ArrowRight } from 'lucide-react';
 const CATEGORY_PICKS: { id: string; name: string; description: string; cta: string }[] = [
   { id: 'adult-plain', name: 'Plain T-Shirts', description: 'High quality plain T-shirts in all colors', cta: 'Shop Now' },
   { id: 'adult-branded', name: 'Branded T-Shirts', description: 'Top brands, top quality guaranteed', cta: 'Shop Now' },
-  { id: 'children-branded', name: 'Kids Collection', description: 'Comfortable & stylish for little ones', cta: 'Shop Now' },
-  { id: 'school-uniforms', name: 'Branded Uniforms', description: 'Bulk-ready uniforms for schools & organisations', cta: 'Shop Now' },
+  { id: 'premium-tshirt', name: 'Premium T-Shirts', description: '380 GSM heavyweight premium cotton', cta: 'Shop Now' },
+  { id: 'school-uniforms', name: 'Staff Uniform', description: 'Bulk-ready uniforms for organisations', cta: 'Shop Now' },
   { id: 'plain-caps', name: 'Plain Caps', description: 'Premium caps for every style', cta: 'Shop Now' },
 ];
 

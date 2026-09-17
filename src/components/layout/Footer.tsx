@@ -134,18 +134,28 @@ export const Footer: React.FC = () => {
               </button>
             </li>
             <li>
-              <button onClick={() => { setSelectedCategory('children-plain'); setCurrentPage('shop'); }} className="hover:text-yellow-400">
-                Children's Plain Tees
-              </button>
-            </li>
-            <li>
               <button onClick={() => { setSelectedCategory('adult-branded'); setCurrentPage('shop'); }} className="hover:text-yellow-400">
                 Branded Streetwear
               </button>
             </li>
             <li>
+              <button onClick={() => { setSelectedCategory('premium-tshirt'); setCurrentPage('shop'); }} className="hover:text-yellow-400">
+                Premium T-Shirts
+              </button>
+            </li>
+            <li>
+              <button onClick={() => { setSelectedCategory('sleeveless-tshirt'); setCurrentPage('shop'); }} className="hover:text-yellow-400">
+                Sleeveless T-Shirts
+              </button>
+            </li>
+            <li>
+              <button onClick={() => { setSelectedCategory('polo-shirt'); setCurrentPage('shop'); }} className="hover:text-yellow-400">
+                Polo Shirts
+              </button>
+            </li>
+            <li>
               <button onClick={() => { setSelectedCategory('school-uniforms'); setCurrentPage('shop'); }} className="hover:text-yellow-400">
-                Branded Uniforms
+                Staff Uniform
               </button>
             </li>
             <li>

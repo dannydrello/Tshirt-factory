@@ -4,3 +4,6 @@ verify_jwt = false
 [functions.paystack-webhook]
 verify_jwt = false
 
+[functions.verify-paystack]
+verify_jwt = false
+
