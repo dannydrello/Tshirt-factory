@@ -160,7 +160,7 @@ export interface Order {
   createdAt: string;
   items: CartItem[];
   shippingAddress: ShippingAddress;
-  shippingMethod: ShippingMethodType;
+  shippingMethod: ShippingMethodType | 'pickup'; // 'pickup' only on orders saved before locations were recorded
   shippingCost: number;
   subtotal: number;
   discountAmount: number;

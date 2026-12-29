@@ -13,6 +13,16 @@ const getShippingCostByState = (state?: string): number => {
   return 5000;
 };
 
+// Plain tees and caps are one colour per product, and that colour is in the name.
+// Trust the name over the browser, which may still hold an old default colour.
+const getItemColor = (product: { name: string; category_id: string }, selectedColor: unknown) => {
+  if (['adult-plain', 'plain-caps'].includes(product.category_id)) {
+    const color = product.name.match(/^(.+?)\s+(?:Plain\b|Cap$)/i)?.[1];
+    if (color) return { id: color.toLowerCase().replace(/[^a-z]+/g, '-'), name: color };
+  }
+  return selectedColor;
+};
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
@@ -22,14 +32,12 @@ Deno.serve(async (req) => {
     if (!address.email || !address.fullName || !address.phone || !address.streetAddress) return json({ error: 'Complete the delivery details.' }, 400);
     if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 100) return json({ error: 'Invalid cart.' }, 400);
     if (!['home-delivery', 'pickup-lagos', 'pickup-enugu'].includes(body.shippingMethod)) return json({ error: 'Invalid shipping method.' }, 400);
-    // The database stores a single `pickup` value, while the checkout UI offers
-    // location-specific pickup choices. Keep the public choice for pricing, but
-    // persist the normalized value required by the orders constraint.
-    const shippingMethod = body.shippingMethod === 'home-delivery' ? 'home-delivery' : 'pickup';
+    const shippingMethod: string = body.shippingMethod;
 
     const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-    const ids = [...new Set(body.items.map((item: Record<string, unknown>) => item.productId).filter(Boolean))];
-    if (ids.length !== body.items.length) return json({ error: 'Custom designs require a catalog product before online payment.' }, 400);
+    if (body.items.some((item: Record<string, unknown>) => !item?.productId)) return json({ error: 'Custom designs require a catalog product before online payment.' }, 400);
+    // The same product may appear on several lines (different sizes or colours).
+    const ids = [...new Set(body.items.map((item: Record<string, unknown>) => item.productId))];
     const { data: products, error: productError } = await supabase.from('products').select('id,name,price,category_id,is_active').in('id', ids);
     if (productError || !products || products.length !== ids.length) return json({ error: 'One or more products are unavailable.' }, 400);
 
@@ -42,7 +50,7 @@ Deno.serve(async (req) => {
         ? quantity >= 10 ? 3800 : quantity >= 6 ? 4500 : quantity >= 3 ? 5000 : Number(product.price)
         : Number(product.price);
       subtotal += unitPrice * quantity;
-      return { product, quantity, unitPrice, selectedColor: item.selectedColor, selectedSize: item.selectedSize };
+      return { product, quantity, unitPrice, selectedColor: getItemColor(product, item.selectedColor), selectedSize: item.selectedSize };
     });
 
     let discountAmount = 0;

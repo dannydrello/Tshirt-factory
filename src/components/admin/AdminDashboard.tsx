@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { supabase } from '../../lib/supabase';
-import { formatNaira } from '../../lib/utils';
+import { formatNaira, getDeliveryLabel } from '../../lib/utils';
 import { CategoryId, Order, OrderStatus, Product } from '../../types';
 import {
   ShieldAlert,
@@ -339,6 +339,7 @@ export const AdminDashboard: React.FC = () => {
                     <div>
                       <span className="text-xs text-zinc-400 font-bold">Order #{ord.orderNumber}</span>
                       <p className="text-xs text-zinc-300 font-semibold">{ord.shippingAddress.fullName} ({ord.shippingAddress.phone})</p>
+                      <p className="text-xs text-yellow-400 font-semibold">{getDeliveryLabel(ord.shippingMethod)}</p>
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -362,7 +363,7 @@ export const AdminDashboard: React.FC = () => {
                   <div className="space-y-2 text-xs">
                     {ord.items.map((it) => (
                       <div key={it.id} className="flex justify-between text-zinc-300 bg-zinc-950 p-2.5 rounded-xl">
-                        <span>{it.isCustom ? it.customDesign?.title : it.product?.name} (x{it.quantity})</span>
+                        <span>{it.isCustom ? it.customDesign?.title : it.product?.name} (x{it.quantity}) | Size: {it.selectedSize || 'Not specified'} | {it.selectedColor.name}</span>
                         <span className="font-bold text-white">{formatNaira(it.totalPrice)}</span>
                       </div>
                     ))}

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { CATEGORIES, COLORS, COUPONS, PRODUCTS } from '../data/mockData';
+import { AS_SHOWN_COLOR, CATEGORIES, COLORS, COUPONS, PRODUCTS } from '../data/mockData';
 import { isSupabaseConfigured, LOCAL_STORAGE_KEYS, supabase } from '../lib/supabase';
 import { calculateDesignPricing, generateOrderNumber, getTieredPlainShirtPrice, getShippingCostByState } from '../lib/utils';
 import {
@@ -300,7 +300,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 category: row.category_id,
                 categoryName: categoryInfo?.name || row.category_id,
                 images: Array.isArray(row.images) ? row.images : [],
-                colors: [COLORS[0]],
+                colors: [AS_SHOWN_COLOR],
                 sizes: Array.isArray(row.sizes) && row.sizes.length ? row.sizes : ['S', 'M', 'L', 'XL'],
                 material: row.material,
                 style: row.style,
@@ -328,7 +328,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             const unitPrice = latestProduct.category === 'adult-plain'
               ? getTieredPlainShirtPrice(item.quantity, latestProduct.price)
               : latestProduct.price;
-            return { ...item, product: latestProduct, unitPrice, totalPrice: unitPrice * item.quantity };
+            // Carts saved before plain items had a single fixed colour may still say "Jet Black".
+            const catalogColors = PRODUCTS.find((p) => p.id === item.productId)?.colors;
+            const selectedColor = catalogColors?.length === 1 ? catalogColors[0] : item.selectedColor;
+            return { ...item, selectedColor, product: latestProduct, unitPrice, totalPrice: unitPrice * item.quantity };
           }));
         }
       });
@@ -623,7 +626,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       category: input.categoryId,
       categoryName: category.name,
       images: [input.imageDataUrl],
-      colors: [COLORS[0]],
+      colors: [AS_SHOWN_COLOR],
       sizes,
       material: 'Cotton',
       style: 'Round Neck',
@@ -744,7 +747,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const customizeProduct = (product: Product) => {
     // Populate customizer with product details
-    const colorObj = product.colors[0] || { id: 'black', name: 'Jet Black', hex: '#111827', shirtOverlayColor: '#18181b' };
+    // The studio only has mockups for COLORS, so other product colours start on black.
+    const colorObj = COLORS.find((color) => color.id === product.colors[0]?.id) ?? COLORS[0];
     const defaultDesign: CustomDesign = {
       id: `design_${Date.now()}`,
       title: `Custom ${product.name}`,

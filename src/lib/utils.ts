@@ -29,6 +29,13 @@ export function getShippingCostByState(state?: string): number {
   return 5000;
 }
 
+export function getDeliveryLabel(method: string): string {
+  if (method === 'home-delivery') return 'Home delivery';
+  if (method === 'pickup-lagos') return 'Pickup in Lagos';
+  if (method === 'pickup-enugu') return 'Pickup in Enugu';
+  return 'Pickup (location not recorded)';
+}
+
 /**
  * Base pricing matrix for materials and styles
  */

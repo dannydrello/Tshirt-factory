@@ -48,6 +48,26 @@ export const COLORS: ColorOption[] = [
   { id: 'pink', name: 'Rose Pink', hex: '#EC4899', shirtOverlayColor: '#ec4899' },
 ];
 
+const colorById = (id: string): ColorOption => COLORS.find((color) => color.id === id)!;
+
+// Used when a product has no colour data of its own, instead of guessing black.
+export const AS_SHOWN_COLOR: ColorOption = { id: 'as-shown', name: 'As shown', hex: '#9CA3AF', shirtOverlayColor: '#9ca3af' };
+
+const LEMON: ColorOption = { id: 'lemon', name: 'Lemon', hex: '#D9F238', shirtOverlayColor: '#d9f238' };
+const CREAM: ColorOption = { id: 'cream', name: 'Cream', hex: '#F5EBD0', shirtOverlayColor: '#f5ebd0' };
+const CAMO: ColorOption = { id: 'camo', name: 'Camo', hex: '#5B6236', shirtOverlayColor: '#5b6236' };
+const BLACK_WHITE: ColorOption = { id: 'black-white', name: 'Black & White', hex: '#111827', shirtOverlayColor: '#18181b' };
+
+// Each plain tee is sold in the one colour it is named after (same order as STORE_PLAIN_NAMES).
+const STORE_PLAIN_COLORS: ColorOption[] = [
+  { ...colorById('black'), name: 'Black' },
+  { ...colorById('navy'), name: 'Blue' },
+  { ...colorById('green'), name: 'Green' },
+  LEMON,
+  { ...colorById('white'), name: 'White' },
+  { ...colorById('yellow'), name: 'Yellow' },
+];
+
 // No "Small" — every adult apparel product uses this size run.
 const ADULT_SIZES = ['M', 'L', 'XL', 'XXL'];
 const CAP_SIZES = ['One Size'];
@@ -349,7 +369,7 @@ const STORE_PRODUCTS: Product[] = STORE_IMAGES.map((image, index) => {
     category: 'adult-plain',
     categoryName: 'Adult Plain Shirts',
     images: extraImage ? [image, extraImage] : [image],
-    colors: COLORS,
+    colors: [STORE_PLAIN_COLORS[index]],
     sizes: ADULT_SIZES,
     material: 'Premium Cotton',
     style: 'Round Neck',
@@ -375,7 +395,7 @@ const CREAM_PLAIN_PRODUCT: Product = {
   category: 'adult-plain',
   categoryName: 'Adult Plain Shirts',
   images: [CREAM_PLAIN],
-  colors: COLORS,
+  colors: [CREAM],
   sizes: ADULT_SIZES,
   material: 'Premium Cotton',
   style: 'Round Neck',
@@ -389,12 +409,12 @@ const CREAM_PLAIN_PRODUCT: Product = {
 };
 
 const CAP_PRODUCTS: Product[] = [
-  { id: 'cap-black', name: 'Black Cap', image: CAP_BLACK, colorIdx: 0 },
-  { id: 'cap-black-white', name: 'Black & White Cap', image: CAP_BLACK_WHITE, colorIdx: 0 },
-  { id: 'cap-camo', name: 'Camo Cap', image: CAP_CAMO, colorIdx: 6 },
-  { id: 'cap-green', name: 'Green Cap', image: CAP_GREEN, colorIdx: 6 },
-  { id: 'cap-red', name: 'Red Cap', image: CAP_RED, colorIdx: 5 },
-].map(({ id, name, image, colorIdx }) => ({
+  { id: 'cap-black', name: 'Black Cap', image: CAP_BLACK, color: { ...colorById('black'), name: 'Black' } },
+  { id: 'cap-black-white', name: 'Black & White Cap', image: CAP_BLACK_WHITE, color: BLACK_WHITE },
+  { id: 'cap-camo', name: 'Camo Cap', image: CAP_CAMO, color: CAMO },
+  { id: 'cap-green', name: 'Green Cap', image: CAP_GREEN, color: { ...colorById('green'), name: 'Green' } },
+  { id: 'cap-red', name: 'Red Cap', image: CAP_RED, color: { ...colorById('red'), name: 'Red' } },
+].map(({ id, name, image, color }) => ({
   id,
   name,
   slug: id,
@@ -404,7 +424,7 @@ const CAP_PRODUCTS: Product[] = [
   category: 'plain-caps',
   categoryName: 'Plain Caps & Headwear',
   images: [image],
-  colors: [COLORS[colorIdx]],
+  colors: [color],
   sizes: CAP_SIZES,
   material: 'Cotton',
   style: 'Cap',
