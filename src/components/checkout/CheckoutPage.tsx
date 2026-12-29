@@ -1,38 +1,33 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { ShippingAddress, ShippingMethodType, PaymentMethod } from '../../types';
-import { formatNaira } from '../../lib/utils';
+import { formatNaira, getShippingCostByState } from '../../lib/utils';
 import { Lock, ShieldCheck, Truck, Building2, Upload, CreditCard, Check, Banknote } from 'lucide-react';
 
 export const CheckoutPage: React.FC = () => {
-  const { cart, cartTotal, createOrder, user, showToast } = useApp();
+  const { cart, cartTotal, startPaystackCheckout, user, showToast } = useApp();
 
   const [address, setAddress] = useState<ShippingAddress>({
-    fullName: user?.fullName || 'Babatunde Adeleke',
-    email: user?.email || 'customer@tshirtfactory.ng',
-    phone: user?.phone || '+234 803 123 4567',
-    streetAddress: user?.savedAddresses[0]?.streetAddress || '14 Admiralty Way, Lekki Phase 1',
-    city: user?.savedAddresses[0]?.city || 'Lekki',
+    fullName: user?.fullName || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    streetAddress: user?.savedAddresses[0]?.streetAddress || '',
+    city: user?.savedAddresses[0]?.city || '',
     state: user?.savedAddresses[0]?.state || 'Lagos',
     country: 'Nigeria',
   });
 
   const [shippingMethod, setShippingMethod] = useState<ShippingMethodType>('home-delivery');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('card');
-
-  // Direct card state
-  const [cardNumber, setCardNumber] = useState('');
-  const [cardExpiry, setCardExpiry] = useState('');
-  const [cardCvc, setCardCvc] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('paystack');
 
   // Bank transfer receipt state
   const [bankReceipt, setBankReceipt] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const shippingCost = shippingMethod === 'pickup' ? 0 : 2500;
+  const shippingCost = shippingMethod !== 'home-delivery' ? 0 : getShippingCostByState(address.state);
   const grandTotal = cartTotal + shippingCost;
 
-  const handlePlaceOrder = (e: React.FormEvent) => {
+  const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!address.fullName || !address.email || !address.phone || !address.streetAddress) {
@@ -42,34 +37,12 @@ export const CheckoutPage: React.FC = () => {
 
     setIsSubmitting(true);
 
-    setTimeout(() => {
+    try {
+      await startPaystackCheckout(address, shippingMethod);
+    } catch (error) {
       setIsSubmitting(false);
-      const reference = `TSF_${Date.now().toString().slice(-8)}_${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
-
-      if (paymentMethod === 'card') {
-        createOrder({
-          shippingAddress: address,
-          shippingMethod,
-          paymentMethod: 'card',
-          paymentReference: reference,
-        });
-      } else if (paymentMethod === 'bank-transfer') {
-        createOrder({
-          shippingAddress: address,
-          shippingMethod,
-          paymentMethod: 'bank-transfer',
-          bankReceiptUrl: bankReceipt || 'Direct Bank Transfer Logged',
-          paymentReference: reference,
-        });
-      } else {
-        createOrder({
-          shippingAddress: address,
-          shippingMethod,
-          paymentMethod: 'pay-on-delivery',
-          paymentReference: reference,
-        });
-      }
-    }, 1000);
+      showToast(error instanceof Error ? error.message : 'Unable to start payment.', 'error');
+    }
   };
 
   return (
@@ -169,7 +142,41 @@ export const CheckoutPage: React.FC = () => {
                 2. Shipping Method
               </h3>
 
-              <div className="grid grid-cols-2 gap-4 text-xs font-bold">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => setShippingMethod('pickup-enugu')}
+                  className={`p-4 rounded-2xl border text-left space-y-1 transition-all ${
+                    shippingMethod === 'pickup-enugu'
+                      ? 'bg-yellow-400 text-zinc-950 border-yellow-400 shadow-lg'
+                      : 'bg-zinc-950 border-zinc-800 text-zinc-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <Building2 className="w-5 h-5" />
+                    <span>FREE</span>
+                  </div>
+                  <p className="font-extrabold text-sm">Pickup in Enugu</p>
+                  <p className="text-[11px] opacity-80 font-normal">Pickup details provided after order confirmation</p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShippingMethod('pickup-lagos')}
+                  className={`p-4 rounded-2xl border text-left space-y-1 transition-all ${
+                    shippingMethod === 'pickup-lagos'
+                      ? 'bg-yellow-400 text-zinc-950 border-yellow-400 shadow-lg'
+                      : 'bg-zinc-950 border-zinc-800 text-zinc-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <Building2 className="w-5 h-5" />
+                    <span>FREE</span>
+                  </div>
+                  <p className="font-extrabold text-sm">Pickup in Lagos</p>
+                  <p className="text-[11px] opacity-80 font-normal">Pickup details provided after order confirmation</p>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => setShippingMethod('home-delivery')}
@@ -181,27 +188,10 @@ export const CheckoutPage: React.FC = () => {
                 >
                   <div className="flex items-center justify-between">
                     <Truck className="w-5 h-5" />
-                    <span>{formatNaira(2500)}</span>
+                    <span>{formatNaira(getShippingCostByState(address.state))}</span>
                   </div>
-                  <p className="font-extrabold text-sm">Doorstep Home Delivery</p>
+                  <p className="font-extrabold text-sm">Doorstep Delivery</p>
                   <p className="text-[11px] opacity-80 font-normal">2 - 4 Business Days Dispatch</p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShippingMethod('pickup')}
-                  className={`p-4 rounded-2xl border text-left space-y-1 transition-all ${
-                    shippingMethod === 'pickup'
-                      ? 'bg-yellow-400 text-zinc-950 border-yellow-400 shadow-lg'
-                      : 'bg-zinc-950 border-zinc-800 text-zinc-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <Building2 className="w-5 h-5" />
-                    <span>FREE</span>
-                  </div>
-                  <p className="font-extrabold text-sm">Showroom Pickup (Lagos)</p>
-                  <p className="text-[11px] opacity-80 font-normal">Plot 12 Commercial Ave, Yaba</p>
                 </button>
               </div>
             </div>
@@ -216,9 +206,9 @@ export const CheckoutPage: React.FC = () => {
                 {/* Instant Card / Online Payment */}
                 <button
                   type="button"
-                  onClick={() => setPaymentMethod('card')}
+                  onClick={() => setPaymentMethod('paystack')}
                   className={`w-full p-4 rounded-2xl border flex items-center justify-between transition-all ${
-                    paymentMethod === 'card'
+                    paymentMethod === 'paystack'
                       ? 'bg-yellow-400/20 border-yellow-400 text-white'
                       : 'bg-zinc-950 border-zinc-800 text-zinc-300'
                   }`}
@@ -226,14 +216,15 @@ export const CheckoutPage: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <CreditCard className="w-5 h-5 text-yellow-400" />
                     <div className="text-left">
-                      <p className="font-bold">Instant Credit / Debit Card Payment</p>
-                      <p className="text-[11px] text-zinc-400 font-normal">Mastercard, Visa & Verve Card Online Direct Processing</p>
+                      <p className="font-bold">Secure Paystack Payment</p>
+                      <p className="text-[11px] text-zinc-400 font-normal">Card, bank transfer, USSD and other available options</p>
                     </div>
                   </div>
-                  {paymentMethod === 'card' && <Check className="w-5 h-5 text-yellow-400" />}
+                  {paymentMethod === 'paystack' && <Check className="w-5 h-5 text-yellow-400" />}
                 </button>
 
                 {/* Direct Bank Transfer */}
+                {false && (
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('bank-transfer')}
@@ -252,8 +243,10 @@ export const CheckoutPage: React.FC = () => {
                   </div>
                   {paymentMethod === 'bank-transfer' && <Check className="w-5 h-5 text-blue-400" />}
                 </button>
+                )}
 
                 {/* Pay on Delivery */}
+                {false && (
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('pay-on-delivery')}
@@ -272,45 +265,14 @@ export const CheckoutPage: React.FC = () => {
                   </div>
                   {paymentMethod === 'pay-on-delivery' && <Check className="w-5 h-5 text-emerald-400" />}
                 </button>
+                )}
               </div>
 
               {/* Card Details Box */}
-              {paymentMethod === 'card' && (
+              {paymentMethod === 'paystack' && (
                 <div className="bg-zinc-950 border border-yellow-400/30 p-4 rounded-2xl space-y-3 text-xs">
-                  <p className="font-bold text-white">Enter Card Information:</p>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Card Number</label>
-                    <input
-                      type="text"
-                      placeholder="5399 0000 0000 0000"
-                      value={cardNumber}
-                      onChange={(e) => setCardNumber(e.target.value)}
-                      className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white font-mono text-xs"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Expiry Date</label>
-                      <input
-                        type="text"
-                        placeholder="11/28"
-                        value={cardExpiry}
-                        onChange={(e) => setCardExpiry(e.target.value)}
-                        className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white font-mono text-xs"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-zinc-400 mb-1">CVV / CVC</label>
-                      <input
-                        type="password"
-                        placeholder="123"
-                        maxLength={4}
-                        value={cardCvc}
-                        onChange={(e) => setCardCvc(e.target.value)}
-                        className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-white font-mono text-xs"
-                      />
-                    </div>
-                  </div>
+                  <p className="font-bold text-white">Pay safely on Paystack</p>
+                  <p className="text-zinc-400">After placing the order, Paystack will securely collect your payment details. T-Shirt Factory never sees or stores your card number.</p>
                 </div>
               )}
 
@@ -373,7 +335,7 @@ export const CheckoutPage: React.FC = () => {
                 <span className="font-bold text-white">{formatNaira(cartTotal)}</span>
               </div>
               <div className="flex justify-between">
-                <span>Shipping ({shippingMethod === 'pickup' ? 'Pickup' : 'Delivery'}):</span>
+                <span>Shipping ({shippingMethod === 'home-delivery' ? 'Delivery' : shippingMethod === 'pickup-enugu' ? 'Pickup, Enugu' : 'Pickup, Lagos'}):</span>
                 <span className="font-bold text-white">{formatNaira(shippingCost)}</span>
               </div>
               <div className="border-t border-zinc-800 pt-3 flex justify-between font-black text-white text-lg">
@@ -402,4 +364,3 @@ export const CheckoutPage: React.FC = () => {
     </div>
   );
 };
-

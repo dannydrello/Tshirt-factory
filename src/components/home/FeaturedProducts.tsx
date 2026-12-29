@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Product } from '../../types';
 import { useApp } from '../../context/AppContext';
 import { formatNaira } from '../../lib/utils';
-import { ShoppingBag, Eye, Heart, Palette, Star, Check } from 'lucide-react';
+import { ShoppingBag, Eye, Heart, Palette, Star, Check, ArrowRight } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
@@ -11,7 +11,7 @@ interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }) => {
   const { addToCart, toggleWishlist, wishlist, customizeProduct, openProductDetail } = useApp();
-  const [selectedColor, setSelectedColor] = useState(product.colors[0]);
+  const selectedColor = product.colors[0];
   const isWishlisted = wishlist.includes(product.id);
 
   const handleQuickAdd = (e: React.MouseEvent) => {
@@ -115,29 +115,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }
             {product.name}
           </h3>
 
-          {/* Color Swatches */}
-          <div className="flex items-center gap-1.5">
-            {product.colors.slice(0, 5).map((col) => (
-              <button
-                key={col.id}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedColor(col);
-                }}
-                className={`w-4 h-4 rounded-full border transition-all ${
-                  selectedColor.id === col.id ? 'border-yellow-400 scale-125' : 'border-zinc-700'
-                }`}
-                style={{ backgroundColor: col.hex }}
-                title={col.name}
-              />
-            ))}
-            {product.colors.length > 5 && (
-              <span className="text-[10px] text-zinc-500 font-bold ml-1">
-                +{product.colors.length - 5}
-              </span>
-            )}
-          </div>
-
           <p className="text-xs text-zinc-400 font-medium">
             Material: <span className="text-zinc-200">{product.material}</span>
           </p>
@@ -179,10 +156,10 @@ export const FeaturedProducts: React.FC<{ onQuickView: (product: Product) => voi
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-yellow-400">
-              Popular Blanks & Graphics
+              Best Sellers
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-1">
-              Featured Products
+              Top Picks For You
             </h2>
           </div>
 
@@ -191,9 +168,10 @@ export const FeaturedProducts: React.FC<{ onQuickView: (product: Product) => voi
               setSelectedCategory('all');
               setCurrentPage('shop');
             }}
-            className="text-xs font-bold text-yellow-400 hover:text-yellow-300 uppercase tracking-wider"
+            className="border border-zinc-700 hover:border-yellow-400 text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 self-start sm:self-auto transition-colors"
           >
-            Explore Full Shop Catalog →
+            <span>VIEW ALL PRODUCTS</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 

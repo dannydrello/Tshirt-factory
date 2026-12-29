@@ -11,11 +11,33 @@ export function formatNaira(amount: number): string {
   }).format(amount);
 }
 
+export function getTieredPlainShirtPrice(quantity: number, basePrice = 6000): number {
+  if (quantity >= 10) return 3800;
+  if (quantity >= 6) return 4500;
+  if (quantity >= 3) return 5000;
+  return basePrice;
+}
+
+/**
+ * Shipping cost by state (NGN)
+ */
+export function getShippingCostByState(state?: string): number {
+  if (!state) return 5000;
+  const s = state.trim().toLowerCase();
+  if (s === 'enugu' || s === 'lagos' || s === 'anambra') return 3000;
+  if (s === 'abuja' || s === 'fct' || s === 'abuja (fct)') return 4000;
+  return 5000;
+}
+
 /**
  * Base pricing matrix for materials and styles
  */
+// Cotton is the Design Studio's only fabric option and is 220 GSM combed — priced at
+// what "Premium Cotton" used to cost, since that's the spec it now represents. The other
+// entries stay so older saved drafts/orders that recorded a different material still
+// price correctly.
 export const MATERIAL_BASE_PRICES: Record<string, number> = {
-  Cotton: 6500,
+  Cotton: 8500,
   Polyester: 5800,
   'Dry Fit': 7200,
   'Premium Cotton': 8500,
@@ -61,14 +83,18 @@ export function calculateDesignPricing(params: {
 }) {
   const baseShirtPrice = (MATERIAL_BASE_PRICES[params.material] || 6500) + (STYLE_SURCHARGES[params.style] || 0);
   const printCostPerSide = PRINT_METHOD_PRICES[params.printMethod] || 2500;
-  const totalPrintCost = Math.max(1, params.activeViewsCount) * printCostPerSide;
+  // No print cost until the customer has actually placed a design on at least one side —
+  // an untouched blank shirt shouldn't be charged as if it were already printed.
+  const totalPrintCost = Math.max(0, params.activeViewsCount) * printCostPerSide;
 
   const rawUnitPrice = baseShirtPrice + totalPrintCost;
   const { rate: discountRate, label: discountLabel } = getBulkDiscountRate(params.totalQuantity);
-  
+
   const discountedUnitPrice = Math.round(rawUnitPrice * (1 - discountRate));
-  const totalPrice = discountedUnitPrice * Math.max(1, params.totalQuantity);
-  const totalSavings = (rawUnitPrice * Math.max(1, params.totalQuantity)) - totalPrice;
+  // Total reflects the quantity actually chosen — 0 pieces selected means ₦0, not the
+  // price of a phantom single piece nobody asked for.
+  const totalPrice = discountedUnitPrice * Math.max(0, params.totalQuantity);
+  const totalSavings = (rawUnitPrice * Math.max(0, params.totalQuantity)) - totalPrice;
 
   return {
     baseShirtPrice,

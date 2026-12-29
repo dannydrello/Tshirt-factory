@@ -1,7 +1,16 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { Palette, Sparkles, Layers, Image, Type, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Shirt, ArrowRight, Crown, Upload, Printer } from 'lucide-react';
 import { COLORS } from '../../data/mockData';
+
+const CUSTOM_SHIRT_IMAGE = new URL('../../../store/custom.png', import.meta.url).href;
+
+const STEPS = [
+  { icon: Upload, title: 'Upload Your', subtitle: 'Design' },
+  { icon: Shirt, title: 'Choose Your', subtitle: 'Colors & Size' },
+  { icon: Printer, title: 'We Print With', subtitle: 'Perfect Quality' },
+  { icon: Shirt, title: 'You Wear It', subtitle: 'With Pride' },
+];
 
 export const CustomizerTeaser: React.FC = () => {
   const { setCurrentPage } = useApp();
@@ -10,147 +19,93 @@ export const CustomizerTeaser: React.FC = () => {
   return (
     <section className="py-20 bg-zinc-900 border-b border-zinc-800 text-white relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        {/* Left Column Description */}
-        <div className="lg:col-span-6 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 text-xs font-extrabold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Interactive Online Studio</span>
-          </div>
-
-          <h2 className="text-3xl sm:text-5xl font-black text-white leading-tight">
-            Design Your Own <span className="text-yellow-400">Custom T-Shirt</span> Live.
+        {/* Right Column Description (visually first on mobile via order) */}
+        <div className="lg:col-span-6 lg:order-2 space-y-6">
+          <h2 className="text-3xl sm:text-5xl font-black text-white leading-[1.05]">
+            <span className="block">DESIGN IT.</span>
+            <span className="block">WE PRINT IT.</span>
+            <span className="block">
+              YOU <span className="text-yellow-400">WEAR IT.</span>
+            </span>
           </h2>
 
-          <p className="text-zinc-300 text-sm sm:text-base leading-relaxed">
-            Our Studio behaves like a simplified Canva engineered for apparel printing. Upload high-res artwork, add custom typography with curved text, arrange layer order, select print positions, and get instant live wholesale pricing.
-          </p>
-
-          <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-zinc-300">
-            <div className="flex items-center gap-2 bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-              <Type className="w-4 h-4 text-yellow-400 shrink-0" />
-              <span>Unlimited Custom Text & Fonts</span>
-            </div>
-            <div className="flex items-center gap-2 bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-              <Image className="w-4 h-4 text-yellow-400 shrink-0" />
-              <span>PNG / JPG / PDF Logo Upload</span>
-            </div>
-            <div className="flex items-center gap-2 bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-              <Layers className="w-4 h-4 text-yellow-400 shrink-0" />
-              <span>4 View Side Customization</span>
-            </div>
-            <div className="flex items-center gap-2 bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-              <ShieldCheck className="w-4 h-4 text-yellow-400 shrink-0" />
-              <span>Live Price Calculator</span>
-            </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-5">
+            {STEPS.map((step, index) => (
+              <div
+                key={step.title + step.subtitle}
+                className={`flex flex-col items-center text-center gap-2 sm:border-r sm:border-zinc-800 sm:pr-4 ${
+                  index === STEPS.length - 1 ? 'sm:border-r-0 sm:pr-0' : ''
+                }`}
+              >
+                <step.icon className="w-6 h-6 text-yellow-400" />
+                <p className="text-[11px] font-bold uppercase leading-tight text-zinc-200">
+                  {step.title}
+                  <br />
+                  {step.subtitle}
+                </p>
+              </div>
+            ))}
           </div>
+
+          <div className="border-t border-dashed border-zinc-700" />
+
+          <p className="text-zinc-300 text-sm sm:text-base leading-relaxed max-w-md">
+            Upload your design, choose your colors and size. We&apos;ll handle the rest with perfect quality.
+          </p>
 
           <div className="pt-2">
             <button
               onClick={() => setCurrentPage('designer')}
-              className="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-black px-8 py-4 rounded-xl text-sm shadow-xl flex items-center gap-3 transition-all cursor-pointer"
+              className="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-black px-8 py-4 rounded-xl text-sm shadow-xl border-2 border-dashed border-zinc-950/40 flex items-center gap-3 transition-all cursor-pointer"
             >
-              <Palette className="w-5 h-5" />
-              <span>Launch Studio Customizer</span>
+              <Shirt className="w-5 h-5" />
+              <span>START CUSTOMIZING</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Right Column Preview Canvas Simulator */}
-        <div className="lg:col-span-6">
-          <div className="bg-zinc-950 border border-zinc-800 rounded-3xl p-6 shadow-2xl relative">
-            <div className="flex items-center justify-between mb-4 border-b border-zinc-800 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-red-500" />
-                <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                <div className="w-3 h-3 rounded-full bg-emerald-500" />
-                <span className="text-xs font-mono text-zinc-400 ml-2">Studio Preview Engine v2.0</span>
+        {/* Left Column — "Your Design Here" Mockup */}
+        <div className="lg:col-span-6 lg:order-1">
+          <div className="relative max-w-sm mx-auto pb-10 pl-6 pt-4 pr-4">
+            {/* Dash marks accent */}
+            <svg
+              viewBox="0 0 40 40"
+              className="absolute -top-1 left-2 w-8 h-8 text-white/70 -rotate-12"
+            >
+              <line x1="4" y1="30" x2="10" y2="14" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              <line x1="16" y1="34" x2="20" y2="16" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              <line x1="28" y1="30" x2="30" y2="18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+            </svg>
+
+            <div className="relative rounded-3xl bg-zinc-950 border border-zinc-800 p-4 shadow-2xl">
+              <img
+                src={CUSTOM_SHIRT_IMAGE}
+                alt="White T-shirt mockup printed with 'Your Design Here'"
+                className="w-full h-auto rounded-2xl"
+              />
+            </div>
+
+            <Crown className="absolute -top-3 right-2 w-9 h-9 text-yellow-400 rotate-12" />
+
+            {/* Choose Your Colors panel */}
+            <div className="absolute -bottom-2 -left-2 sm:left-0 bg-zinc-950 border border-zinc-800 rounded-2xl p-4 shadow-2xl w-44">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">
+                Choose Your Colors
+              </p>
+              <div className="grid grid-cols-4 gap-2">
+                {COLORS.slice(0, 10).map((col) => (
+                  <button
+                    key={col.id}
+                    onClick={() => setSelectedColor(col)}
+                    className={`w-6 h-6 rounded-full border-2 transition-all ${
+                      selectedColor.id === col.id ? 'border-yellow-400 scale-110' : 'border-zinc-700'
+                    }`}
+                    style={{ backgroundColor: col.hex }}
+                    title={col.name}
+                  />
+                ))}
               </div>
-              <span className="text-[10px] font-bold uppercase bg-yellow-400 text-zinc-950 px-2 py-0.5 rounded">
-                Live Interactive
-              </span>
-            </div>
-
-            {/* Interactive Color Swatches */}
-            <div className="flex items-center justify-center gap-3 mb-6">
-              {COLORS.slice(0, 6).map((col) => (
-                <button
-                  key={col.id}
-                  onClick={() => setSelectedColor(col)}
-                  className={`w-7 h-7 rounded-full border-2 transition-all ${
-                    selectedColor.id === col.id ? 'border-yellow-400 scale-125' : 'border-zinc-700'
-                  }`}
-                  style={{ backgroundColor: col.hex }}
-                />
-              ))}
-            </div>
-
-            {/* Simulated T-Shirt Canvas */}
-            <div className="relative aspect-square max-w-sm mx-auto rounded-2xl overflow-hidden bg-zinc-900 flex items-center justify-center p-8 border border-zinc-800">
-              <svg viewBox="0 0 400 400" className="w-full h-full drop-shadow-2xl">
-                {/* Shirt Base Silhouette */}
-                <path
-                  d="M 120 70 L 150 40 C 180 55 220 55 250 40 L 280 70 L 340 120 L 300 170 L 270 140 L 270 360 L 130 360 L 130 140 L 100 170 L 60 120 Z"
-                  fill={selectedColor.shirtOverlayColor}
-                  stroke="#3f3f46"
-                  strokeWidth="3"
-                />
-                {/* Collar detail */}
-                <path
-                  d="M 150 40 C 180 65 220 65 250 40"
-                  fill="none"
-                  stroke="#27272a"
-                  strokeWidth="4"
-                />
-
-                {/* Simulated Printable Boundary Box */}
-                <rect
-                  x="150"
-                  y="120"
-                  width="100"
-                  height="140"
-                  fill="none"
-                  stroke="#facc15"
-                  strokeWidth="1.5"
-                  strokeDasharray="4 4"
-                  opacity="0.8"
-                />
-
-                {/* Sample Graphic Logo Overlay */}
-                <g transform="translate(160, 140)">
-                  <text
-                    x="40"
-                    y="30"
-                    fill="#ffffff"
-                    fontSize="16"
-                    fontWeight="bold"
-                    textAnchor="middle"
-                    fontFamily="sans-serif"
-                  >
-                    LAGOS 2026
-                  </text>
-                  <circle cx="40" cy="60" r="20" fill="#facc15" opacity="0.9" />
-                  <text
-                    x="40"
-                    y="65"
-                    fill="#000000"
-                    fontSize="12"
-                    fontWeight="black"
-                    textAnchor="middle"
-                  >
-                    TSF
-                  </text>
-                  <text
-                    x="40"
-                    y="95"
-                    fill="#a1a1aa"
-                    fontSize="10"
-                    textAnchor="middle"
-                  >
-                    CUSTOM PRINT
-                  </text>
-                </g>
-              </svg>
             </div>
           </div>
         </div>

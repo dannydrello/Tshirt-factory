@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { formatNaira } from '../../lib/utils';
+import { formatNaira, getTieredPlainShirtPrice } from '../../lib/utils';
 import { REVIEWS, PRODUCTS } from '../../data/mockData';
 import {
   ShoppingBag,
@@ -27,6 +27,8 @@ export const ProductDetailPage: React.FC = () => {
   const [quantity, setQuantity] = useState(1);
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
 
+  const unitPrice = product.category === 'adult-plain' ? getTieredPlainShirtPrice(quantity, product.price) : product.price;
+
   // Reviews state
   const [productReviews, setProductReviews] = useState(() =>
     REVIEWS.filter((r) => r.productId === product.id)
@@ -44,8 +46,8 @@ export const ProductDetailPage: React.FC = () => {
       selectedColor,
       selectedSize,
       quantity,
-      unitPrice: product.price,
-      totalPrice: product.price * quantity,
+      unitPrice,
+      totalPrice: unitPrice * quantity,
       isCustom: false,
     });
   };
@@ -153,6 +155,11 @@ export const ProductDetailPage: React.FC = () => {
                 {product.originalPrice && (
                   <span className="text-base text-zinc-500 line-through">
                     {formatNaira(product.originalPrice)}
+                  </span>
+                )}
+                {product.category === 'adult-plain' && (
+                  <span className="text-xs text-emerald-400 font-bold ml-2">
+                    Tiered pricing: 1-2 pcs ₦6,000, 3-5 pcs ₦5,000, 6+ pcs ₦4,500
                   </span>
                 )}
                 <span className="text-xs text-yellow-400 font-bold ml-2">
@@ -286,7 +293,7 @@ export const ProductDetailPage: React.FC = () => {
                   </button>
                 </div>
                 <span className="text-xs text-zinc-400">
-                  Subtotal: <span className="text-white font-bold">{formatNaira(product.price * quantity)}</span>
+                  Subtotal: <span className="text-white font-bold">{formatNaira(unitPrice * quantity)}</span>
                 </span>
               </div>
             </div>

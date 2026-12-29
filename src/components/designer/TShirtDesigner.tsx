@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { ShirtCanvas } from './ShirtCanvas';
+import { ShirtMockup, ShirtMockupHandle } from './ShirtMockup';
 import { COLORS, SAMPLE_CLIPARTS } from '../../data/mockData';
 import {
   ColorOption,
@@ -11,6 +12,7 @@ import {
   SizeQuantityBreakdown,
 } from '../../types';
 import { calculateDesignPricing, formatNaira, generateId } from '../../lib/utils';
+import { rasterizeDesignElements } from '../../lib/designRaster';
 import {
   Type,
   Image as ImageIcon,
@@ -34,6 +36,8 @@ import {
   ArrowDown,
   ChevronRight,
   Maximize2,
+  Camera,
+  PenSquare,
 } from 'lucide-react';
 
 export const TShirtDesigner: React.FC = () => {
@@ -46,7 +50,7 @@ export const TShirtDesigner: React.FC = () => {
 
   // Step 2: Material
   const [material, setMaterial] = useState<'Cotton' | 'Polyester' | 'Dry Fit' | 'Premium Cotton'>(
-    activeDesignForCustomizer?.material || 'Premium Cotton'
+    activeDesignForCustomizer?.material || 'Cotton'
   );
 
   // Step 3: Style
@@ -60,9 +64,11 @@ export const TShirtDesigner: React.FC = () => {
   );
 
   // Step 5 & 6: Sizes & Quantities Breakdown
+  // Nothing pre-selected — the live price panel should stay at ₦0 until the customer
+  // actually chooses quantities, not suggest a 30-piece bulk order nobody asked for.
   const defaultQuantities: SizeQuantityBreakdown = category === 'Adult'
-    ? { S: 5, M: 10, L: 10, XL: 5 }
-    : { '4-5 Yrs': 5, '6-7 Yrs': 10, '8-9 Yrs': 5 };
+    ? { M: 0, L: 0, XL: 0 }
+    : { '4-5 Yrs': 0, '6-7 Yrs': 0, '8-9 Yrs': 0 };
 
   const [quantities, setQuantities] = useState<SizeQuantityBreakdown>(
     activeDesignForCustomizer?.quantities || defaultQuantities
@@ -99,11 +105,25 @@ export const TShirtDesigner: React.FC = () => {
   const currentElements = viewsDesign[activeView].elements;
   const selectedElement = currentElements.find((e) => e.id === selectedElementId);
 
+  // Photo-realistic preview: view mode toggle + the rasterized composite that feeds it.
+  const [previewMode, setPreviewMode] = useState<'edit' | 'preview'>('edit');
+  const [mockupDataUrl, setMockupDataUrl] = useState<string | null>(null);
+  const mockupRef = useRef<ShirtMockupHandle>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    rasterizeDesignElements(currentElements).then((url) => {
+      if (!cancelled) setMockupDataUrl(url);
+    });
+    return () => { cancelled = true; };
+  }, [currentElements]);
+
   // Total Quantity Calculation
   const totalQuantity: number = (Object.values(quantities) as number[]).reduce((sum: number, q: number) => sum + (Number(q) || 0), 0);
 
-  // Count views with elements
-  const activeViewsCount: number = (Object.values(viewsDesign) as Array<{ elements: DesignElement[] }>).filter((v) => v.elements.length > 0).length || 1;
+  // Count views with elements — 0 if nothing has been designed yet, so no print cost
+  // is charged before the customer has actually placed anything on the shirt.
+  const activeViewsCount: number = (Object.values(viewsDesign) as Array<{ elements: DesignElement[] }>).filter((v) => v.elements.length > 0).length;
 
   // Live Price Calculation
   const priceInfo = calculateDesignPricing({
@@ -215,19 +235,6 @@ export const TShirtDesigner: React.FC = () => {
     });
   };
 
-  // Position Preset helper
-  const applyPositionPreset = (preset: 'top' | 'middle' | 'bottom' | 'leftChest' | 'rightChest' | 'fullFront') => {
-    if (!selectedElementId) return;
-    let updates: Partial<DesignElement> = {};
-    if (preset === 'top') updates = { x: 30, y: 15 };
-    if (preset === 'middle') updates = { x: 30, y: 35 };
-    if (preset === 'bottom') updates = { x: 30, y: 55 };
-    if (preset === 'leftChest') updates = { x: 50, y: 20, width: 80, height: 80 };
-    if (preset === 'rightChest') updates = { x: 20, y: 20, width: 80, height: 80 };
-    if (preset === 'fullFront') updates = { x: 20, y: 15, width: 220, height: 220 };
-    updateElement(selectedElementId, updates);
-  };
-
   const handleSaveDraft = () => {
     const design: CustomDesign = {
       id: activeDesignForCustomizer?.id || `design_${Date.now()}`,
@@ -246,6 +253,7 @@ export const TShirtDesigner: React.FC = () => {
       unitPrice: priceInfo.discountedUnitPrice,
       totalPrice: priceInfo.totalPrice,
       createdAt: new Date().toISOString(),
+      previewUrl: mockupRef.current?.exportImage() ?? undefined,
     };
     saveDesign(design);
   };
@@ -273,6 +281,7 @@ export const TShirtDesigner: React.FC = () => {
       unitPrice: priceInfo.discountedUnitPrice,
       totalPrice: priceInfo.totalPrice,
       createdAt: new Date().toISOString(),
+      previewUrl: mockupRef.current?.exportImage() ?? undefined,
     };
 
     addToCart({
@@ -301,10 +310,10 @@ export const TShirtDesigner: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
             <button
               onClick={handleSaveDraft}
-              className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 cursor-pointer transition-all"
+              className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition-all"
             >
               <Save className="w-4 h-4 text-yellow-400" />
               <span>Save Draft</span>
@@ -312,7 +321,7 @@ export const TShirtDesigner: React.FC = () => {
 
             <button
               onClick={handleAddToCartCustom}
-              className="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-black px-6 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-lg cursor-pointer transition-all"
+              className="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-black px-6 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
             >
               <ShoppingBag className="w-4 h-4" />
               <span>Add Custom Order To Cart</span>
@@ -321,11 +330,11 @@ export const TShirtDesigner: React.FC = () => {
         </div>
 
         {/* 3-Column Studio Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6 items-start">
           {/* LEFT COLUMN: Steps & Tools Tabs */}
-          <div className="lg:col-span-4 bg-zinc-900 border border-zinc-800 rounded-3xl p-5 space-y-6">
+          <div className="xl:col-span-4 bg-zinc-900 border border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-5 space-y-6">
             {/* Control Navigation Tabs */}
-            <div className="grid grid-cols-5 gap-1 bg-zinc-950 p-1.5 rounded-2xl border border-zinc-800 text-[11px] font-bold">
+            <div className="grid grid-cols-5 gap-1 bg-zinc-950 p-1 sm:p-1.5 rounded-2xl border border-zinc-800 text-[9px] sm:text-[11px] font-bold overflow-hidden">
               <button
                 onClick={() => setActiveControlTab('apparel')}
                 className={`py-2 rounded-xl flex flex-col items-center gap-1 transition-all ${
@@ -406,8 +415,8 @@ export const TShirtDesigner: React.FC = () => {
                   <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
                     Step 2: Fabric Material
                   </label>
-                  <div className="grid grid-cols-2 gap-2 text-xs font-bold">
-                    {(['Premium Cotton', 'Cotton', 'Dry Fit', 'Polyester'] as const).map((m) => (
+                  <div className="grid grid-cols-1 gap-2 text-xs font-bold">
+                    {(['Cotton'] as const).map((m) => (
                       <button
                         key={m}
                         onClick={() => setMaterial(m)}
@@ -418,9 +427,7 @@ export const TShirtDesigner: React.FC = () => {
                         }`}
                       >
                         <p>{m}</p>
-                        <p className="text-[10px] opacity-80 font-normal">
-                          {m === 'Premium Cotton' ? '220 GSM Combed' : 'Standard 180 GSM'}
-                        </p>
+                        <p className="text-[10px] opacity-80 font-normal">220 GSM Combed</p>
                       </button>
                     ))}
                   </div>
@@ -431,7 +438,7 @@ export const TShirtDesigner: React.FC = () => {
                   <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
                     Step 3: Apparel Style
                   </label>
-                  <div className="grid grid-cols-3 gap-2 text-xs font-bold">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold">
                     {(['Round Neck', 'Polo', 'Long Sleeve', 'V-Neck', 'Crop Top', 'Tank Top'] as const).map((s) => (
                       <button
                         key={s}
@@ -442,7 +449,7 @@ export const TShirtDesigner: React.FC = () => {
                             : 'bg-zinc-950 border-zinc-800 text-zinc-300 hover:border-zinc-700'
                         }`}
                       >
-                        {s}
+                        {s === 'Round Neck' ? 'Short Sleeve' : s}
                       </button>
                     ))}
                   </div>
@@ -711,43 +718,78 @@ export const TShirtDesigner: React.FC = () => {
           </div>
 
           {/* CENTER COLUMN: Live Interactive Vector Canvas View */}
-          <div className="lg:col-span-5 bg-zinc-900 border border-zinc-800 rounded-3xl p-6 space-y-4 shadow-2xl">
+          <div className="xl:col-span-5 bg-zinc-900 border border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-6 space-y-4 shadow-2xl xl:sticky xl:top-32">
             {/* View Switcher Controls */}
-            <div className="flex items-center justify-between bg-zinc-950 p-1.5 rounded-2xl border border-zinc-800 text-xs font-bold">
-              {(['front', 'back', 'leftSleeve', 'rightSleeve'] as ShirtView[]).map((v) => (
+            <div className="grid grid-cols-2 gap-1 bg-zinc-950 p-1 sm:p-1.5 rounded-2xl border border-zinc-800 text-[10px] sm:text-xs font-bold">
+              {(['front', 'back'] as ShirtView[]).map((v) => (
                 <button
                   key={v}
                   onClick={() => {
                     setActiveView(v);
                     setSelectedElementId(null);
                   }}
-                  className={`py-2 px-3 rounded-xl transition-all ${
+                  className={`py-2 px-1 sm:px-3 rounded-xl transition-all truncate ${
                     activeView === v ? 'bg-yellow-400 text-zinc-950 font-black' : 'text-zinc-400 hover:text-white'
                   }`}
                 >
                   {v === 'front' && 'Front'}
                   {v === 'back' && 'Back'}
-                  {v === 'leftSleeve' && 'L-Sleeve'}
-                  {v === 'rightSleeve' && 'R-Sleeve'}
                 </button>
               ))}
             </div>
 
+            {/* Edit / Photo Preview Toggle */}
+            <div className="grid grid-cols-2 gap-1 bg-zinc-950 p-1 rounded-2xl border border-zinc-800 text-[11px] font-bold">
+              <button
+                onClick={() => setPreviewMode('edit')}
+                className={`py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all ${
+                  previewMode === 'edit' ? 'bg-yellow-400 text-zinc-950 font-black' : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                <PenSquare className="w-3.5 h-3.5" />
+                <span>Flat Editor</span>
+              </button>
+              <button
+                onClick={() => setPreviewMode('preview')}
+                className={`py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all ${
+                  previewMode === 'preview' ? 'bg-yellow-400 text-zinc-950 font-black' : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>Photo Preview</span>
+              </button>
+            </div>
+
             {/* Canvas Component */}
-            <ShirtCanvas
-              color={selectedColor}
-              view={activeView}
-              elements={currentElements}
-              selectedElementId={selectedElementId}
-              onSelectElement={setSelectedElementId}
-              onUpdateElement={updateElement}
-              onDeleteElement={deleteElement}
-              styleName={style}
-            />
+            {previewMode === 'edit' ? (
+              <ShirtCanvas
+                color={selectedColor}
+                view={activeView}
+                elements={currentElements}
+                selectedElementId={selectedElementId}
+                onSelectElement={setSelectedElementId}
+                onUpdateElement={updateElement}
+                onDeleteElement={deleteElement}
+                styleName={style}
+              />
+            ) : (
+              <ShirtMockup
+                ref={mockupRef}
+                designDataUrl={mockupDataUrl}
+                colorId={selectedColor.id}
+                fallbackHex={selectedColor.hex}
+                view={activeView}
+                elements={currentElements}
+                selectedElementId={selectedElementId}
+                onSelectElement={setSelectedElementId}
+                onUpdateElement={updateElement}
+                onDeleteElement={deleteElement}
+              />
+            )}
 
             {/* Selected Element Quick Action Toolbar */}
             {selectedElement && (
-              <div className="bg-zinc-950 border border-yellow-400/40 p-2.5 rounded-2xl flex items-center justify-between text-xs animate-in fade-in">
+              <div className="bg-zinc-950 border border-yellow-400/40 p-2.5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs animate-in fade-in">
                 <span className="font-bold text-yellow-400 truncate max-w-[150px]">
                   Selected: {selectedElement.layerName}
                 </span>
@@ -770,36 +812,10 @@ export const TShirtDesigner: React.FC = () => {
               </div>
             )}
 
-            {/* Position Presets Bar */}
-            <div className="space-y-2">
-              <span className="text-[10px] font-extrabold uppercase text-zinc-500 tracking-wider">
-                Quick Placement Presets
-              </span>
-              <div className="grid grid-cols-3 gap-2 text-[11px] font-bold">
-                <button
-                  onClick={() => applyPositionPreset('leftChest')}
-                  className="bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 py-1.5 rounded-lg text-zinc-300"
-                >
-                  Left Chest
-                </button>
-                <button
-                  onClick={() => applyPositionPreset('rightChest')}
-                  className="bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 py-1.5 rounded-lg text-zinc-300"
-                >
-                  Right Chest
-                </button>
-                <button
-                  onClick={() => applyPositionPreset('fullFront')}
-                  className="bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 py-1.5 rounded-lg text-yellow-400"
-                >
-                  Full Print
-                </button>
-              </div>
-            </div>
           </div>
 
           {/* RIGHT COLUMN: Printing Technique & Live Price Calculator */}
-          <div className="lg:col-span-3 bg-zinc-900 border border-zinc-800 rounded-3xl p-5 space-y-6">
+          <div className="xl:col-span-3 bg-zinc-900 border border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-5 space-y-6">
             <h3 className="font-extrabold text-base text-white border-b border-zinc-800 pb-3 flex items-center gap-2">
               <Sliders className="w-4 h-4 text-yellow-400" />
               <span>Print Method & Summary</span>
@@ -811,7 +827,7 @@ export const TShirtDesigner: React.FC = () => {
                 Printing Technique
               </label>
               <div className="space-y-2 text-xs">
-                {(['DTF', 'Screen Printing', 'Heat Transfer', 'Embroidery'] as PrintMethod[]).map((pm) => (
+                {(['DTF', 'Embroidery'] as PrintMethod[]).map((pm) => (
                   <button
                     key={pm}
                     onClick={() => setPrintMethod(pm)}
@@ -823,7 +839,7 @@ export const TShirtDesigner: React.FC = () => {
                   >
                     <span>{pm}</span>
                     <span className="text-[10px] opacity-80">
-                      {pm === 'DTF' ? 'Full Color HD' : pm === 'Embroidery' ? '3D Thread' : 'Batch Print'}
+                      {pm === 'DTF' ? 'Full Color HD' : '3D Thread'}
                     </span>
                   </button>
                 ))}

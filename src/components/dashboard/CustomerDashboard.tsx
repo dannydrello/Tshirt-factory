@@ -15,6 +15,8 @@ import {
   ChevronRight,
   ShieldCheck,
   AlertCircle,
+  LockKeyhole,
+  Loader2,
 } from 'lucide-react';
 
 export const CustomerDashboard: React.FC = () => {
@@ -29,10 +31,17 @@ export const CustomerDashboard: React.FC = () => {
     products,
     updateProfile,
     showToast,
+    login,
+    signUp,
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<'orders' | 'designs' | 'wishlist' | 'addresses' | 'profile'>('orders');
   const [selectedOrderForTracking, setSelectedOrderForTracking] = useState<Order | null>(null);
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authFullName, setAuthFullName] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
 
   // Profile Edit
   const [fullName, setFullName] = useState(user?.fullName || '');
@@ -44,6 +53,92 @@ export const CustomerDashboard: React.FC = () => {
   };
 
   const wishlistedProducts = products.filter((p) => wishlist.includes(p.id));
+
+  const handleAuth = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setAuthLoading(true);
+    try {
+      if (authMode === 'signup') await signUp(authEmail, authPassword, authFullName);
+      else await login(authEmail, authPassword);
+    } catch {
+      // The context displays Supabase's safe error message.
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  if (!user) {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center bg-zinc-950 px-4 py-12 text-white">
+        <div className="w-full max-w-md rounded-3xl border border-zinc-800 bg-zinc-900 p-7 shadow-2xl sm:p-9">
+          <div className="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-400 text-zinc-950">
+            <LockKeyhole className="h-6 w-6" />
+          </div>
+          <span className="text-xs font-bold uppercase tracking-widest text-yellow-400">Customer Account</span>
+          <h1 className="mt-1 text-3xl font-black text-white">
+            {authMode === 'login' ? 'Welcome Back' : 'Create Your Account'}
+          </h1>
+          <p className="mt-2 text-sm text-zinc-400">
+            Access your orders, saved designs, wishlist, and account details.
+          </p>
+
+          <form onSubmit={handleAuth} className="mt-7 space-y-4">
+            {authMode === 'signup' && (
+              <label className="block text-xs font-bold text-zinc-300">
+                Full name
+                <input
+                  required
+                  value={authFullName}
+                  onChange={(event) => setAuthFullName(event.target.value)}
+                  className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400"
+                  autoComplete="name"
+                />
+              </label>
+            )}
+            <label className="block text-xs font-bold text-zinc-300">
+              Email address
+              <input
+                required
+                type="email"
+                value={authEmail}
+                onChange={(event) => setAuthEmail(event.target.value)}
+                className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400"
+                autoComplete="email"
+              />
+            </label>
+            <label className="block text-xs font-bold text-zinc-300">
+              Password
+              <input
+                required
+                minLength={8}
+                type="password"
+                value={authPassword}
+                onChange={(event) => setAuthPassword(event.target.value)}
+                className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400"
+                autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={authLoading}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3.5 text-sm font-black text-zinc-950 hover:bg-yellow-300 disabled:cursor-wait disabled:opacity-60"
+            >
+              {authLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+              {authMode === 'login' ? 'Sign In' : 'Create Account'}
+            </button>
+          </form>
+
+          <button
+            type="button"
+            onClick={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')}
+            className="mt-5 w-full text-center text-xs font-bold text-zinc-400 hover:text-yellow-400"
+          >
+            {authMode === 'login' ? 'New here? Create an account' : 'Already registered? Sign in'}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-zinc-950 text-white min-h-screen py-10 border-b border-zinc-900">

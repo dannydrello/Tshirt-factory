@@ -12,10 +12,10 @@ import {
   Shirt, 
   ChevronDown,
   LogOut,
-  Sliders,
-  Sparkles
+  Sliders
 } from 'lucide-react';
-import { CATEGORIES } from '../../data/mockData';
+
+const logo = new URL('../../../logo.png', import.meta.url).href;
 
 export const Header: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) => {
   const {
@@ -26,6 +26,7 @@ export const Header: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) => 
     user,
     logout,
     toggleAdminMode,
+    categories,
     setSelectedCategory,
     searchQuery,
     setSearchQuery,
@@ -45,32 +46,18 @@ export const Header: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) => 
 
   return (
     <header className="sticky top-0 z-40 bg-zinc-950/95 border-b border-zinc-800/80 backdrop-blur-md text-white">
-      {/* Top Banner Notice */}
-      <div className="bg-yellow-400 text-zinc-950 px-4 py-1.5 text-xs font-bold text-center tracking-wide flex items-center justify-center gap-2">
-        <Sparkles className="w-3.5 h-3.5" />
-        <span>NATIONWIDE DELIVERY ACROSS NIGERIA | FREE DTF PRINT PROOF WITH ALL CUSTOM ORDERS</span>
-        <span className="hidden md:inline bg-zinc-950 text-yellow-400 px-2 py-0.5 rounded text-[10px] uppercase font-extrabold ml-2">
-          Paystack & Flutterwave Secured
-        </span>
-      </div>
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
         {/* Logo */}
         <button
           onClick={() => setCurrentPage('home')}
-          className="flex items-center gap-3 text-left group cursor-pointer"
+          className="flex items-center text-left group cursor-pointer"
+          aria-label="T-Shirt Factory — home"
         >
-          <div className="w-10 h-10 rounded-xl bg-yellow-400 text-zinc-950 flex items-center justify-center font-black text-xl shadow-lg shadow-yellow-500/10 group-hover:scale-105 transition-transform">
-            TSF
-          </div>
-          <div>
-            <span className="font-extrabold text-xl tracking-tight text-white flex items-center gap-1.5">
-              T-SHIRT<span className="text-yellow-400">FACTORY</span>
-            </span>
-            <span className="block text-[10px] text-zinc-400 uppercase tracking-widest font-semibold">
-              Apparel & Custom Studio
-            </span>
-          </div>
+          <img
+            src={logo}
+            alt="T-Shirt Factory"
+            className="h-14 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+          />
         </button>
 
         {/* Desktop Navigation */}
@@ -111,7 +98,7 @@ export const Header: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) => 
                 <div className="px-3 py-1.5 text-xs uppercase tracking-wider font-bold text-zinc-500">
                   Apparel Categories
                 </div>
-                {CATEGORIES.map((cat) => (
+                {categories.map((cat) => (
                   <button
                     key={cat.id}
                     onClick={() => handleCategoryClick(cat.id)}
@@ -230,18 +217,28 @@ export const Header: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) => 
 
           {/* User Profile / Admin Menu */}
           <div className="relative">
-            <button
-              onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-              className="flex items-center gap-2 p-1.5 rounded-xl border border-zinc-800 hover:border-yellow-400/50 bg-zinc-900 transition-all cursor-pointer"
-            >
-              <div className="w-7 h-7 rounded-lg bg-yellow-400 text-zinc-950 font-black flex items-center justify-center text-xs">
-                {user ? user.fullName.charAt(0) : <User className="w-4 h-4" />}
-              </div>
-              <span className="hidden sm:inline text-xs font-semibold max-w-[90px] truncate text-zinc-200">
-                {user ? user.fullName.split(' ')[0] : 'Account'}
-              </span>
-              <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
-            </button>
+            {user ? (
+              <button
+                onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                className="flex items-center gap-2 p-1.5 rounded-xl border border-zinc-800 hover:border-yellow-400/50 bg-zinc-900 transition-all cursor-pointer"
+              >
+                <div className="w-7 h-7 rounded-lg bg-yellow-400 text-zinc-950 font-black flex items-center justify-center text-xs">
+                  {user.fullName.charAt(0)}
+                </div>
+                <span className="hidden sm:inline text-xs font-semibold max-w-[90px] truncate text-zinc-200">
+                  {user.fullName.split(' ')[0]}
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
+              </button>
+            ) : (
+              <button
+                onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                className="flex items-center gap-2 pl-3 pr-3.5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-black text-xs transition-all cursor-pointer"
+              >
+                <User className="w-4 h-4" />
+                <span className="hidden sm:inline">My Account</span>
+              </button>
+            )}
 
             {userDropdownOpen && (
               <div className="absolute right-0 top-full mt-2 w-60 bg-zinc-900 border border-zinc-800 rounded-xl p-2 shadow-2xl z-50 text-sm">
@@ -366,7 +363,7 @@ export const Header: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) => 
           <div className="pt-2 border-t border-zinc-800">
             <p className="text-xs uppercase tracking-wider font-bold text-zinc-500 mb-2">Categories</p>
             <div className="grid grid-cols-2 gap-2">
-              {CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <button
                   key={cat.id}
                   onClick={() => handleCategoryClick(cat.id)}
@@ -376,6 +373,20 @@ export const Header: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) => 
                 </button>
               ))}
             </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 border-t border-zinc-800 pt-4">
+            <button
+              onClick={() => { setCurrentPage('about'); setMobileMenuOpen(false); }}
+              className="text-left font-semibold text-white hover:text-yellow-400"
+            >
+              About us
+            </button>
+            <button
+              onClick={() => { setCurrentPage('contact'); setMobileMenuOpen(false); }}
+              className="text-left font-semibold text-white hover:text-yellow-400"
+            >
+              Contact us
+            </button>
           </div>
         </div>
       )}
